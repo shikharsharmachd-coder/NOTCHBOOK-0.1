@@ -1,6 +1,6 @@
 # NOTCHBOOK
 
-A notch for Windows. It sits at the top of the screen with your music and the time, and opens into eleven pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
+A notch for Windows. It sits at the top of the screen with your music and the time, and opens into twelve pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
 
 ![The music page](docs/images/music.png)
 
@@ -87,6 +87,11 @@ Mute the microphone, test the speakers, microphone and camera, and join your nex
 
 ![Calls](docs/images/calls.png)
 
+### Study
+Focus sessions with breaks and a countdown in the notch. While a session runs, only browsers, music players and the apps you allow stay open; others are minimised, never closed, and a break opens everything again. It also keeps your hours and streak, counts down to exams, reminds you before classes, and gives achievements for the kind of work you do.
+
+The kind of work is told from the app in front and its window title. That happens on your PC, and titles are never kept.
+
 ## Beyond the notch
 
 All of these are optional and live in Settings:
@@ -122,6 +127,7 @@ They work in every app, and you can change them all in **Settings > Shortcuts**.
 | `Ctrl+Alt+W` | Widgets |
 | `Ctrl+Alt+Q` | Quick settings |
 | `Ctrl+Alt+C` | Capture and apps |
+| `Ctrl+Alt+S` | Study |
 | `Ctrl+Alt+K` | Play or pause |
 | `Ctrl+Alt+J` / `Ctrl+Alt+L` | Previous / next song |
 
