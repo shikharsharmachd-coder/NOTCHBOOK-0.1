@@ -38,7 +38,7 @@ static class Setup {
             try { Again(() => Directory.Move(fresh, Folder)); } catch (Exception) { if (Directory.Exists(old)) Directory.Move(old, Folder); throw; }
         } catch (Exception) { Wipe(fresh); throw; }
         Wipe(old); tell(.95); Shortcut();
-        using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey)) { var u = "\"" + Path.Combine(Folder, "Uninstall.exe") + "\""; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", Version); k.SetValue("Publisher", "saatwiksharma07"); k.SetValue("DisplayIcon", App); k.SetValue("InstallLocation", Folder); k.SetValue("UninstallString", u); k.SetValue("URLInfoAbout", "https://github.com/saatwiksharma07/NOTCHBOOK"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(Files(Folder).Sum(f => f.Length) / 1024)); }
+        using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey)) { var u = "\"" + Path.Combine(Folder, "Uninstall.exe") + "\""; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", Version); k.SetValue("Publisher", "Shikhar Sharma"); k.SetValue("DisplayIcon", App); k.SetValue("InstallLocation", Folder); k.SetValue("UninstallString", u); k.SetValue("URLInfoAbout", "https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(Files(Folder).Sum(f => f.Length) / 1024)); }
         // Someone who had the notch start with Windows keeps that, now from the new place.
         using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null && k.GetValue(Name) != null) k.SetValue(Name, "\"" + App + "\"");
         // Lets the notch notice when the same version has been published again with a newer file.

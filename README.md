@@ -8,7 +8,7 @@ At rest it stays out of the way:
 
 ![The notch at rest](docs/images/rest.png)
 
-Based on [NOTCHBOOK by saatwiksharma07](https://github.com/saatwiksharma07/NOTCHBOOK). This version adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
+Made by [Shikhar Sharma](https://github.com/shikharsharmachd-coder) and [Saatwik Sharma](https://github.com/saatwiksharma07). This version is developed by Shikhar, and adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
 
 ## Get it
 
