@@ -11,7 +11,7 @@ public class Free : Window {
 
     /* ---------- in and out ---------- */
     public static bool Shown(string kind) => S.Floats.Any(x => x.Kind == kind);
-    public static void Begin() { if (Cfg.TestDir != null) return; foreach (var x in S.Floats.ToArray()) if (Kinds.Any(k => k.Id == x.Kind)) Make(x); Layer(); }
+    public static void Begin() { if (Cfg.TestDir != null) return; foreach (var x in S.Floats.ToArray()) if (Kinds.Any(k => k.Id == x.Kind) && (x.Kind != "leet" || S.ShowLeet) && (x.Kind != "hub" || S.ShowHub)) Make(x); Layer(); }
     public static void End() { tm.Stop(); Unhook(); foreach (var w in open.Values.ToArray()) w.Close(); open.Clear(); }
     static Free Make(FloatAt x) { if (open.TryGetValue(x.Kind, out var w)) return w; Wire(); w = new Free(x); open[x.Kind] = w; w.Show(); return w; }
     /// <summary>Turned on in the settings: it appears on the wallpaper, near the right edge.</summary>

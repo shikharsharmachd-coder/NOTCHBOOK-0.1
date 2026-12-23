@@ -95,7 +95,7 @@ Focus sessions with breaks and a countdown in the notch. While a session runs, o
 The kind of work is told from the app in front and its window title. That happens on your PC, and titles are never kept.
 
 ### LeetCode and GitHub
-One page for both, with a switch. Your streak, numbers and a calendar of every day, from your public profiles. Buttons open the profiles, today's question and your repositories.
+Both are off until you turn them on in **Settings > Coding**, so people who use only one see only that one. Your streak, numbers and a calendar of every day, from your public profiles. Buttons open the profiles, today's question and your repositories.
 
 ## Beyond the notch
 
