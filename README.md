@@ -8,9 +8,11 @@ At rest it stays out of the way:
 
 ![The notch at rest](docs/images/rest.png)
 
+Based on [NOTCHBOOK by saatwiksharma07](https://github.com/saatwiksharma07/NOTCHBOOK). This version adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
+
 ## Get it
 
-**[Download NOTCHBOOK-Setup.exe](https://github.com/saatwiksharma07/NOTCHBOOK/releases/latest/download/NOTCHBOOK-Setup.exe)** (80 MB) and open it. It installs in a few seconds and the notch starts by itself. There is nothing else to download, and it doesn't need an administrator.
+**[Download NOTCHBOOK-Setup.exe](https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1/releases/latest/download/NOTCHBOOK-Setup.exe)** (80 MB) and open it. It installs in a few seconds and the notch starts by itself. There is nothing else to download, and it doesn't need an administrator.
 
 The installer isn't signed, so Windows may show a warning the first time. If you'd rather not run a downloaded program, [build it from the code](#build-it-yourself).
 
@@ -191,8 +193,8 @@ The phone features work over your own Wi-Fi. Agent progress is read from files a
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows.
 
 ```powershell
-git clone https://github.com/saatwiksharma07/NOTCHBOOK
-cd NOTCHBOOK
+git clone https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1
+cd NOTCHBOOK-0.1
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
