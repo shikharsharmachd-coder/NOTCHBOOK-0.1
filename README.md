@@ -17,7 +17,7 @@ Based on [NOTCHBOOK by saatwiksharma07](https://github.com/saatwiksharma07/NOTCH
 The installer isn't signed, so Windows may show a warning the first time. If you'd rather not run a downloaded program, [build it from the code](#build-it-yourself).
 
 - **Start with Windows:** turn on **Settings > General > Run at startup**.
-- **Update:** open a newer installer. Your settings stay.
+- **Update:** the notch tells you when a newer version is out and installs it when you click **Update**. Your settings stay. Turn this off in **Settings > General**.
 - **Remove:** Windows Settings > Apps > Installed apps > NOTCHBOOK.
 
 **Works on:** 64-bit Windows. It is built and tested on Windows 11. There is no Mac version: the notch relies on Windows' own windows, taskbar, media, Wi-Fi and Bluetooth features.
@@ -183,6 +183,7 @@ Task Manager may show a different memory figure, because some of it is Windows c
 There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOTCHBOOK`. The notch goes online only for:
 
 - **Lyrics:** the title, artist and length of the song go to [LRCLIB](https://lrclib.net).
+- **Updates:** once a day it asks [GitHub](https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1/releases) for the newest version number. You can turn this off.
 - **LeetCode:** the user name you type goes to [LeetCode](https://leetcode.com), only after you add it.
 - **GitHub:** the user name you type goes to [GitHub](https://github.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
