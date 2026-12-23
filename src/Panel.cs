@@ -4,7 +4,7 @@ namespace NOTCHBOOK;
 /// <summary>The settings window. It pours out of the notch as a plain sheet, fills in, and pours back when closed.</summary>
 public class Panel : Window {
     public const double SW = 800, M = 46, TopY = 96; public static Panel I; public static string Page = "General"; readonly double SH = Math.Clamp(SystemParameters.PrimaryScreenHeight - TopY - 130, 480, 640);
-    static readonly (string Name, string Icon)[] Pages = { ("General", "sliders"), ("Appearance", "palette"), ("Taskbar", "bar"), ("Alt+Tab", "stack"), ("Wallpaper", "pic"), ("Gaming", "pad"), ("Study", "book"), ("Widgets", "grid"), ("Phone", "phone"), ("Shortcuts", "keys") };
+    static readonly (string Name, string Icon)[] Pages = { ("General", "sliders"), ("Appearance", "palette"), ("Taskbar", "bar"), ("Alt+Tab", "stack"), ("Wallpaper", "pic"), ("Gaming", "pad"), ("Study", "book"), ("Coding", "solve"), ("Widgets", "grid"), ("Phone", "phone"), ("Shortcuts", "keys") };
     static Cfg S => Cfg.I; static Notch N => Notch.I; static readonly Dictionary<string, Spring> at = new();
     readonly Canvas root = new(), inner = new(), side = new(), body = new(); readonly Border sheet = new() { ClipToBounds = false }; readonly Shade shadow = new(); readonly Spring pw = new(0, 13, .8), ph = new(0, 10.5, .84); Rect from; bool frames, closing, filled; TimeSpan last; double offX, offY, homeX; Preview look; public int Frames; public bool Ready => filled; public Canvas Inner => inner; public Flow List;
 
@@ -55,10 +55,10 @@ public class Panel : Window {
 
     void Build() {
         look?.Stop(); look = null; side.Children.Clear(); body.Children.Clear(); Paint0(); Ui.At(side, new Border { Width = 28, Height = 28, CornerRadius = new(9), Background = Ui.B(Ui.AC), Child = new Viewbox { Child = Ui.Icon("gear", 24, Ui.DK, 1, 2), Margin = new(5) }, IsHitTestVisible = false }, 20, 16); Ui.Txt(side, "Settings", 58, 30, 15.5, 650);
-        for (int i = 0; i < Pages.Length; i++) { var p = Pages[i]; bool me = p.Name == Page; var k = Ui.At(side, new Card(176, 38, 12, Ui.FG, me ? .15 : 0, () => Go(p.Name)), 14, 64 + i * 42); if (!me) k.Fill = Brushes.Transparent; Ui.Ico(k.C, p.Icon, 23, 19, 18, me ? 1 : .75, null, 1.9); Ui.Txt(k.C, p.Name, 43, 18.5, 14, me ? 600 : 500, me ? 1 : .85); }
+        for (int i = 0; i < Pages.Length; i++) { var p = Pages[i]; bool me = p.Name == Page; var k = Ui.At(side, new Card(176, 38, 12, Ui.FG, me ? .15 : 0, () => Go(p.Name)), 14, 64 + i * Math.Min(42, (SH - 72) / Pages.Length)); if (!me) k.Fill = Brushes.Transparent; Ui.Ico(k.C, p.Icon, 23, 19, 18, me ? 1 : .75, null, 1.9); Ui.Txt(k.C, p.Name, 43, 18.5, 14, me ? 600 : 500, me ? 1 : .85); }
         Ui.At(side, new Rectangle { Width = 1, Height = SH - 40, Fill = Ui.B(Ui.FG, .1), IsHitTestVisible = false }, 204, 20); var q = Ui.At(side, new Card(32, 32, 16, Ui.FG, .1, Shut) { ToolTip = "Close" }, SW - 48, 14); Ui.Ico(q.C, "x", 16, 16, 15, .9, null, 2.2);
         Ui.Txt(body, Page, X, 31, 24, 700, 1, "left", 400); double top = 60; if (Page == "Appearance") { look = Ui.At(body, new Preview(PWd, 156), X, 60); top = 228; }
-        c = new Canvas { Width = PWd + 12 }; y = 4; switch (Page) { case "General": General(); break; case "Appearance": Looks1(); break; case "Taskbar": Bar(); break; case "Alt+Tab": Tabs1(); break; case "Wallpaper": Walls(); break; case "Gaming": Game(); break; case "Study": Learn(); break; case "Widgets": Loose(); break; case "Shortcuts": Shorts(); break; default: Phone(); break; }
+        c = new Canvas { Width = PWd + 12 }; y = 4; switch (Page) { case "General": General(); break; case "Appearance": Looks1(); break; case "Taskbar": Bar(); break; case "Alt+Tab": Tabs1(); break; case "Wallpaper": Walls(); break; case "Gaming": Game(); break; case "Study": Learn(); break; case "Coding": Code0(); break; case "Widgets": Loose(); break; case "Shortcuts": Shorts(); break; default: Phone(); break; }
         var page = c; if (!at.TryGetValue(Page, out var sp)) at[Page] = sp = Flow.New(); double view = SH - top - 16; Flow f = null; f = new Flow(sp, false, X, top, PWd + 12, view, Math.Max(view, y + 8), 0, 1, _ => Ui.At(f.Inner, page, X, top)); Ui.At(body, f, X, top); f.Ready(body); List = f; nav.Again();
     }
 
@@ -89,6 +89,7 @@ public class Panel : Window {
         Toggle("Run at startup", "Start the notch when you sign in to Windows.", () => Program.AtStart, v => Program.AtStart = v);
         Toggle("Tuck away over apps", "When an app or browser window is beneath it, the notch becomes a thin line and lets every click through to that window.", () => S.Slim, v => S.Slim = v);
         Chips("Open it over an app", "Rest the cursor at the very top edge for a moment, or only with the shortcut, so it never opens by accident.", new[] { "Top edge", "Shortcut only" }, S.Edge, i => S.Edge = i);
+        if (S.Edge == 0) Chips("How long to rest there", "The thin line grows as soon as the notch notices you. Quick opens almost at once.", new[] { "Quick", "Normal", "Slow" }, S.Hold, i => S.Hold = i);
         Chips("When the notch opens", "Last tab opens the page you were on. Music always opens the song.", new[] { "Last tab", "Music" }, S.OpenOn, i => S.OpenOn = i);
         Chips("How long the notch stays open", "Opened from the taskbar it waits 3, 7 or 14 seconds for you. When you leave it, it closes sooner.", new[] { "Short", "Normal", "Long" }, S.Stay, i => S.Stay = i);
         Head("Rules for one app"); var t = Para("Choose what the notch does while a certain app is in front.", PWd); Ui.At(c, t, 0, y); y += t.DesiredSize.Height + 12;
@@ -124,14 +125,29 @@ public class Panel : Window {
         int ts = S.TaskSize == 1 ? 0 : S.TaskSize == 1.2 ? 1 : S.TaskSize == 1.4 ? 2 : -1; Chips("Size", "The bar, its icons and its text together.", new[] { "Small", "Regular", "Large" }, ts, i => { S.TaskSize = new[] { 1, 1.2, 1.4 }[i]; Extras.Theme(); }); Slide("Exact size", "Fine-tune the size.", .85, 1.6, 1.2, () => S.TaskSize, v => { S.TaskSize = Math.Round(v, 2); Extras.Theme(); }, v => Math.Round(v * 100) + "%");
         Note("Right-click an app to pin or close it. The small arrow opens the apps that run in the background: click or right-click them as usual. The taskbar slides away under maximized windows: push the cursor against the edge to bring it back.");
     }
+    /// <summary>Who stands in the middle of Alt+Tab: one of the characters, or a picture of one's own.</summary>
+    void Middle1() {
+        Head("In the middle"); var p = Para(S.AltPic != null ? "Your own picture is in use. Click a character to use that instead." : "Click the one you like.", PWd); Ui.At(c, p, 0, y); y += p.DesiredSize.Height + 10; var all = Looks.All; double z = PWd / 10; for (int i = 0; i < all.Length; i++) { var a = all[i]; bool me = S.AltPic == null && a.n == Looks.Get(S.AltWho).n; var k = Ui.At(c, new Card(z - 5, z - 5, 13, Ui.FG, me ? .26 : .06, () => { S.AltPic = null; S.AltWho = a.n; S.AltColor = null; Cfg.Save(); Again(); }) { ToolTip = a.n, Tag = "who" }, i % 10 * z, y + i / 10 * z); Ui.At(k.C, new Image { Source = Looks.Thumb(a.I), Width = z - 12, Height = z - 12, IsHitTestVisible = false }, 3.5, 3.5); if (me) { k.BorderBrush = Ui.B(Ui.WH); k.BorderThickness = new(2); } } y += (all.Length + 9) / 10 * z + 8;
+        if (S.AltPic == null) { double x = 0; foreach (var col in Looks.Colors.Prepend(null)) { var v = col; bool me = S.AltColor == col; var k = Ui.At(c, new Card(28, 28, 14, Ui.C(col ?? Looks.Get(S.AltWho).c), 1, () => { S.AltColor = v; Cfg.Save(); Again(); }) { ToolTip = col == null ? "Its own colour" : null }, x, y); if (me) { k.BorderBrush = Ui.B(Ui.WH); k.BorderThickness = new(2.5); } x += col == null ? 46 : 37; } y += 42; } Line();
+        Button("Your own sticker", "A picture or an animated GIF from this PC. One with a see-through background looks best.", "Choose a picture", () => { var d = new Microsoft.Win32.OpenFileDialog { Title = "Choose a picture for the middle", Filter = "Pictures|*.png;*.gif;*.jpg;*.jpeg;*.bmp" }; if (d.ShowDialog(this) != true) return; if (!Sticker.Take(d.FileName)) N.Alert("pic", Ui.C("#d8365f"), "That picture can't be used", "Try a PNG or a GIF"); Again(); }, "pic");
+        Chips("What it does", "How it moves while you switch.", new[] { "Dance", "Spin", "Turn around" }, S.AltMove, i => S.AltMove = i);
+    }
     void Tabs1() {
         if (Extras.Rival() && !S.Alt) Note("NotchPixel can also change Alt+Tab. If both are on, turn NotchPixel's off.", Ui.C("#f2c14e"));
         Toggle("Use the notch's Alt+Tab", "Hold Alt and press Tab to move through your windows. Let go of Alt to switch, press Esc to stay, or click a window. It never takes over in a full-screen game.", () => S.Alt, v => { S.Alt = v; Extras.Apply(); });
-        Chips("Style", "Ring turns your windows on a circle. Fan spreads them like playing cards. Flip stacks them and flips through.", new[] { "Ring", "Fan", "Flip" }, S.AltStyle, i => S.AltStyle = i); Button("See it", "Shows the chosen style with your open windows. Nothing is switched.", "Preview", () => Switcher.Demo(), "eye");
+        int[] kinds = { 3, 0, 1, 2 }; Chips("Style", "Roots grows a branch from the middle to every window and lights up the one you are on. Ring, Fan and Flip are the older looks.", new[] { "Roots", "Ring", "Fan", "Flip" }, Array.IndexOf(kinds, S.AltStyle), i => S.AltStyle = kinds[i]);
+        if (S.AltStyle == 3) Middle1(); Button("See it", "Shows the chosen style with your open windows. Nothing is switched.", "Preview", () => Switcher.Demo(), "eye");
+    }
+    void Code0() {
+        void Set(bool leet, bool v) { if (leet) S.ShowLeet = v; else S.ShowHub = v; if (!v) Free.Shed(leet ? "leet" : "hub"); if (v || S.CodeView == (leet ? 0 : 1)) S.CodeView = S.ShowHub && (!S.ShowLeet || v && !leet) ? 1 : 0; N.Pages(); N.Rebuild(); }
+        Note("Turn on only what you use. With both off, the coding page is not in the notch at all.");
+        Toggle("LeetCode", "Your streak, solved problems and a calendar of the days you practised.", () => S.ShowLeet, v => Set(true, v));
+        Toggle("GitHub", "Your streak, repositories and a calendar of your contributions.", () => S.ShowHub, v => Set(false, v));
+        Button("Coding page", "Add your user name there. Only public details are read, and it never asks for a password.", "Open it", () => { if (S.Coding) N.Open("leet"); else N.Alert("solve", Ui.AC, "Nothing is on yet", "Turn on LeetCode or GitHub", seconds: 3); }, "solve");
     }
     void Loose() {
         Note("Widgets can live outside the notch. Drag them where you like: on the wallpaper they stay behind your apps, on an app they stay above it. Right-click one to change its size, keep it above apps or remove it.");
-        foreach (var k in Free.Kinds) { var id = k.Id; Toggle(k.Name, k.About, () => Free.Shown(id), v => { if (v) Free.Put(id); else Free.Shed(id); }); }
+        foreach (var k in Free.Kinds) { var id = k.Id; if (id == "leet" && !S.ShowLeet || id == "hub" && !S.ShowHub) continue; Toggle(k.Name, k.About, () => Free.Shown(id), v => { if (v) Free.Put(id); else Free.Shed(id); }); }
     }
     void Learn() {
         Toggle("Keep other apps away", "During a study session only browsers, music players and the apps you allow stay open. Others are minimised, never closed. A break opens everything again.", () => S.StudyBlock, v => S.StudyBlock = v);
