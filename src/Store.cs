@@ -22,7 +22,7 @@ public class Cfg {
     public bool Wall { get; set; } public string WallFile { get; set; } public double Hue { get; set; } public double Sat { get; set; } = 100; public double Bri { get; set; } public double Con { get; set; } = 100;
     public bool Deck { get; set; } public string DeckKey { get; set; } public List<PhoneId> Phones { get; set; } = new();
     /* study */ public int StudyMin { get; set; } = 25; public int StudyBreak { get; set; } = 5; public bool StudyBlock { get; set; } = true; public bool StudyPop { get; set; } = true; public bool StudyClock { get; set; } = true; public List<string> StudyApps { get; set; } = new(); public Dictionary<string, double> StudyLog { get; set; } = new(); public Dictionary<string, double> StudyKinds { get; set; } = new(); public Dictionary<string, string> StudyBadges { get; set; } = new(); public int StudyDone { get; set; } public int StudyClean { get; set; } public int StudyResist { get; set; } public List<Exam> Exams { get; set; } = new(); public List<Lesson> Classes { get; set; } = new();
-    /* outside the notch */ public string LeetUser { get; set; } public List<FloatAt> Floats { get; set; } = new();
+    /* outside the notch */ public string LeetUser { get; set; } public string HubUser { get; set; } public int CodeView { get; set; } public List<FloatAt> Floats { get; set; } = new();
     public string City { get; set; } public double Lat { get; set; } public double Lon { get; set; }
     public string Zone { get; set; } = "Tokyo Standard Time"; public Call Next { get; set; }
 

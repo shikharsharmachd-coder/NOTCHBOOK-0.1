@@ -9,9 +9,7 @@ public static class Leet {
     /// <summary>The last thing LeetCode told, also from an earlier run. Null before that.</summary>
     public static Data Now { get { if (User == null) return null; if (d == null) try { if (File.Exists(FileName)) d = JsonSerializer.Deserialize<Data>(File.ReadAllText(FileName)); } catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { Log.Write("leetcode", e); } return d != null && string.Equals(d.User, User, StringComparison.OrdinalIgnoreCase) ? d : null; } }
     /// <summary>LeetCode's days begin at midnight UTC.</summary>
-    public static DateTime Today => DateTime.UtcNow.Date; public static int Of(DateTime day) => Now?.Days.GetValueOrDefault(Study.Key(day)) ?? 0;
-    public static int Streak { get { var t = Today; if (Of(t) == 0) t = t.AddDays(-1); int n = 0; while (Of(t) > 0) { n++; t = t.AddDays(-1); } return n; } }
-    public static int Best { get { int best = 0, n = 0; string was = null; foreach (var k in (Now?.Days.Keys ?? Enumerable.Empty<string>()).OrderBy(k => k, StringComparer.Ordinal)) { n = was != null && DateTime.ParseExact(was, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1) == DateTime.ParseExact(k, "yyyy-MM-dd", CultureInfo.InvariantCulture) ? n + 1 : 1; best = Math.Max(best, n); was = k; } return best; } }
+    public static DateTime Today => DateTime.UtcNow.Date;
     public static void Profile() { if (User != null) Sys.Open("https://leetcode.com/u/" + Uri.EscapeDataString(User) + "/"); }
     public static void Question() => Sys.Open(Now?.Link is { Length: > 1 } l && l[0] == '/' ? "https://leetcode.com" + l : "https://leetcode.com/problemset/");
     /// <summary>Takes a user name or the address of a profile. False when it is neither.</summary>
@@ -29,19 +27,4 @@ public static class Leet {
         } catch (Exception e) { Log.Write("leetcode", e); Trouble = "LeetCode could not be reached"; } finally { busy = false; Changed?.Invoke(); }
     }
     static bool Has(JsonElement e, string k, out JsonElement v) { v = default; return e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out v) && v.ValueKind != JsonValueKind.Null; }
-    /// <summary>The colour of a day, stronger with more submissions.</summary>
-    public static Brush Shade(int n) => n == 0 ? Ui.B(Ui.FG, .09) : Ui.B(Ui.GRN, n < 2 ? .38 : n < 4 ? .58 : n < 7 ? .78 : 1); public static string Tell(DateTime t) { int n = Of(t); return t.ToString("d MMM yyyy") + (n == 0 ? ": nothing" : n == 1 ? ": 1 submission" : ": " + n + " submissions"); }
-}
-/// <summary>The LeetCode page: streak, solved problems and a calendar of the last months.</summary>
-class LeetTab : Tab {
-    public override double Height => 284; bool ask; string note; public override void Build() {
-        T("LeetCode", -272, 63, 17, 600);
-        if (Leet.User == null || ask) { T("Type your LeetCode user name, then press Enter", -272, 104, 14, 500, .85); var t = Ui.Input(C, "user name, or a link to your profile", O - 276, 124, 440, 40, Save); Ui.Btn(C, "Show it", O + 176, 126, 100, 36, () => { if (t.Text.Trim() != "") Save(t.Text.Trim()); }, true); T(note ?? "Only public details are read. It never asks for your password.", -262, 184, 13, 400, note == null ? .65 : 1, "left", 420, note == null ? null : Ui.C("#ff9a8c")); if (ask) Ui.Btn(C, "Cancel", O + 176, 172, 100, 32, () => { ask = false; note = null; N.Typing(false); N.Rebuild(); }); return; }
-        _ = Leet.Update(); var d = Leet.Now; var nm = Ui.At(C, new Card(168, 28, 10, Ui.FG, 0, () => { ask = true; N.Rebuild(); }) { Fill = Brushes.Transparent, ToolTip = "Use another user name" }, O - 192, 49); Ui.Txt(nm.C, Leet.User, 8, 14.5, 13.5, 500, .7, "left", 156);
-        Ui.Btn(C, "Profile", O + 18, 47, 80, 32, Leet.Profile, true); var qb = Ui.Btn(C, "Today's question", O + 104, 47, 132, 32, Leet.Question); qb.ToolTip = d?.Title == null ? "Open the problems" : d.Title + ", " + d.Level; Free.Grip(C, O + 244, 47, "leet");
-        if (d == null) { Empty("code", Leet.Trouble ?? "Getting your calendar", Leet.Trouble == null ? "This takes a moment." : "Check the name and your internet.", 160); if (Leet.Trouble != null) Ui.Btn(C, "Try again", O - 55, 210, 110, 34, () => { Leet.Trouble = null; _ = Leet.Update(true); N.Rebuild(); }, true); return; }
-        var k = K(-276, 86, 552, 58, 16); void One(int i, string v, string l) { double x = 55.2 + i * 110.4; Ui.Txt(k.C, v, x, 21, 17, 700, 1, "center", 108); Ui.Txt(k.C, l, x, 41, 12, 500, .65, "center", 108); } int s = Leet.Streak; One(0, s + (s == 1 ? " day" : " days"), "Streak"); One(1, Leet.Best.ToString(), "Best streak"); One(2, d.Days.Count.ToString(), "Active days"); One(3, d.All.ToString(), "Solved"); One(4, $"{d.Easy} / {d.Medium} / {d.Hard}", "Easy / Med / Hard");
-        const int Weeks = 36; const double P = 15.3; var g = Ui.At(C, new Canvas { Width = 552, Height = 124 }, O - 276, 152); var today = Leet.Today; var first = today.AddDays(-(((int)today.DayOfWeek + 6) % 7) - 7 * (Weeks - 1)); int was = -1, gap = 9; for (int w = 0; w < Weeks; w++) { var mon = first.AddDays(7 * w); gap++; if (mon.Month != was && gap > 2 && w < Weeks - 1) { if (was != -1 || mon.Day <= 7) { Ui.Txt(g, mon.ToString("MMM"), w * P, 7, 11.5, 500, .6); gap = 0; } was = mon.Month; } for (int i = 0; i < 7; i++) { var day = mon.AddDays(i); if (day > today) break; var r = Ui.At(g, new Rectangle { Width = 12, Height = 12, RadiusX = 3.5, RadiusY = 3.5, Fill = Leet.Shade(Leet.Of(day)), ToolTip = Leet.Tell(day) }, w * P, 18 + i * 15); if (day == today) { r.Stroke = Ui.B(Ui.FG, .8); r.StrokeThickness = 1.2; } } }
-    }
-    void Save(string s) { if (!Leet.Take(s)) { note = "That does not look like a user name"; N.Typing(false); N.Rebuild(); return; } note = null; ask = false; N.Typing(false); N.Rebuild(); }
 }

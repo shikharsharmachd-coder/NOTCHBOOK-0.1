@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 [assembly: AssemblyTitle("NOTCHBOOK Setup")] [assembly: AssemblyProduct("NOTCHBOOK")] [assembly: AssemblyVersion("1.0.0.0")] [assembly: AssemblyFileVersion("1.0.0.0")]
 
 static class Setup {
-    const string Version = "1.0.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    const string Version = "1.2.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     // Only for checks: another folder and other names, so that a check never touches a real copy.
     static readonly string Test = Environment.GetEnvironmentVariable("NOTCHBOOK_SETUP_TEST");
     static readonly string Name = Test == null ? "NOTCHBOOK" : "NOTCHBOOK Setup Test";

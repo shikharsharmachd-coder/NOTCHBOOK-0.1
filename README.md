@@ -94,14 +94,14 @@ Focus sessions with breaks and a countdown in the notch. While a session runs, o
 
 The kind of work is told from the app in front and its window title. That happens on your PC, and titles are never kept.
 
-### LeetCode
-Your streak, solved problems and a calendar of the days you practised, from your public profile. Buttons open the profile and today's question.
+### LeetCode and GitHub
+One page for both, with a switch. Your streak, numbers and a calendar of every day, from your public profiles. Buttons open the profiles, today's question and your repositories.
 
 ## Beyond the notch
 
 All of these are optional and live in Settings:
 
-- **Widgets** outside the notch: LeetCode calendar, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
+- **Widgets** outside the notch: LeetCode and GitHub calendars, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
 - **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit.
 - **Alt+Tab** that shows your windows as a ring, a fan or a flip stack.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
@@ -134,7 +134,7 @@ They work in every app, and you can change them all in **Settings > Shortcuts**.
 | `Ctrl+Alt+Q` | Quick settings |
 | `Ctrl+Alt+C` | Capture and apps |
 | `Ctrl+Alt+S` | Study |
-| `Ctrl+Alt+G` | LeetCode |
+| `Ctrl+Alt+G` | LeetCode and GitHub |
 | `Ctrl+Alt+K` | Play or pause |
 | `Ctrl+Alt+J` / `Ctrl+Alt+L` | Previous / next song |
 
@@ -184,6 +184,7 @@ There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOT
 
 - **Lyrics:** the title, artist and length of the song go to [LRCLIB](https://lrclib.net).
 - **LeetCode:** the user name you type goes to [LeetCode](https://leetcode.com), only after you add it.
+- **GitHub:** the user name you type goes to [GitHub](https://github.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
 
 The phone features work over your own Wi-Fi. Agent progress is read from files and programs on your PC.
