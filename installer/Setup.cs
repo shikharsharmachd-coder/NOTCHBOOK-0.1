@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 [assembly: AssemblyTitle("NOTCHBOOK Setup")] [assembly: AssemblyProduct("NOTCHBOOK")] [assembly: AssemblyVersion("1.0.0.0")] [assembly: AssemblyFileVersion("1.0.0.0")]
 
 static class Setup {
-    const string Version = "1.3.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    const string Version = "1.3.1", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     // Only for checks: another folder and other names, so that a check never touches a real copy.
     static readonly string Test = Environment.GetEnvironmentVariable("NOTCHBOOK_SETUP_TEST");
     static readonly string Name = Test == null ? "NOTCHBOOK" : "NOTCHBOOK Setup Test";
@@ -41,6 +41,8 @@ static class Setup {
         using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey)) { var u = "\"" + Path.Combine(Folder, "Uninstall.exe") + "\""; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", Version); k.SetValue("Publisher", "saatwiksharma07"); k.SetValue("DisplayIcon", App); k.SetValue("InstallLocation", Folder); k.SetValue("UninstallString", u); k.SetValue("URLInfoAbout", "https://github.com/saatwiksharma07/NOTCHBOOK"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(Files(Folder).Sum(f => f.Length) / 1024)); }
         // Someone who had the notch start with Windows keeps that, now from the new place.
         using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null && k.GetValue(Name) != null) k.SetValue(Name, "\"" + App + "\"");
+        // Lets the notch notice when the same version has been published again with a newer file.
+        try { using (var h = System.Security.Cryptography.SHA256.Create()) using (var i = File.OpenRead(Application.ExecutablePath)) File.WriteAllText(Path.Combine(Folder, "setup.sha256"), BitConverter.ToString(h.ComputeHash(i)).Replace("-", "")); } catch (Exception) { }
         Start(); tell(1);
     }
     static void Remove(Action<double> tell) {

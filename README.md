@@ -17,7 +17,7 @@ Based on [NOTCHBOOK by saatwiksharma07](https://github.com/saatwiksharma07/NOTCH
 The installer isn't signed, so Windows may show a warning the first time. If you'd rather not run a downloaded program, [build it from the code](#build-it-yourself).
 
 - **Start with Windows:** turn on **Settings > General > Run at startup**.
-- **Update:** open a newer installer. Your settings stay.
+- **Update:** the notch tells you when a newer version is out and installs it when you click **Update**. Your settings stay. Turn this off in **Settings > General**.
 - **Remove:** Windows Settings > Apps > Installed apps > NOTCHBOOK.
 
 **Works on:** 64-bit Windows. It is built and tested on Windows 11. There is no Mac version: the notch relies on Windows' own windows, taskbar, media, Wi-Fi and Bluetooth features.
@@ -102,7 +102,7 @@ Both are off until you turn them on in **Settings > Coding**, so people who use 
 All of these are optional and live in Settings:
 
 - **Widgets** outside the notch: LeetCode and GitHub calendars, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
-- **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit.
+- **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit. Rest the cursor on an open app to see its windows.
 - **Alt+Tab** that grows a root from a character in the middle to every window, sized to fit however many are open. The chosen one glows. Pick from 40 characters or use your own picture or GIF. A ring, a fan and a flip stack are there too.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
 - **Gaming** settings for what the notch does during full-screen games and videos.
@@ -183,6 +183,7 @@ Task Manager may show a different memory figure, because some of it is Windows c
 There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOTCHBOOK`. The notch goes online only for:
 
 - **Lyrics:** the title, artist and length of the song go to [LRCLIB](https://lrclib.net).
+- **Updates:** once a day it asks [GitHub](https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1/releases) for the newest version number. You can turn this off.
 - **LeetCode:** the user name you type goes to [LeetCode](https://leetcode.com), only after you add it.
 - **GitHub:** the user name you type goes to [GitHub](https://github.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
