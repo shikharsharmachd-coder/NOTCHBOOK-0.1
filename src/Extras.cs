@@ -3,13 +3,13 @@ namespace NOTCHBOOK;
 /// <summary>Starts and stops the parts that live outside the notch, following the settings.</summary>
 public static class Extras {
     static bool on; public static bool Rival() { try { var p = Process.GetProcessesByName("NotchPixel"); foreach (var x in p) x.Dispose(); return p.Length > 0; } catch (Exception) { return false; } }
-    public static void Start() { on = true; Apply(); }
+    public static void Start() { on = true; Apply(); Study.Begin(); try { Free.Begin(); } catch (Exception e) { Log.Write("widgets", e); } }
     public static void Apply() {
         if (!on) return; var S = Cfg.I; void Try(string w, Action a) { try { a(); } catch (Exception e) { Log.Write(w, e); } }
         Try("taskbar", () => { if (S.Task && TaskBar.I == null) { Tray.Take(); TrayIcons.Start(); Buttons.Start(); new TaskBar().Show(); } else if (!S.Task && TaskBar.I != null) { TaskBar.I.Close(); Buttons.Stop(); TrayIcons.Stop(); Tray.Give(); } }); Try("shortcuts", Hot.Start); Try("alt tab", () => { if (S.Alt) Switcher.Start(); else Switcher.Stop(); }); Try("wallpaper", () => Wall.Apply()); Try("phone", () => { if (S.Deck) Deck.Start(); else Deck.Stop(); });
     }
     public static void Theme() { TaskBar.I?.Restyle(); }
-    public static void Stop() { if (!on) return; on = false; Hot.Stop(); try { TaskBar.I?.Close(); } catch (Exception e) { Log.Write("stop", e); } Buttons.Stop(); TrayIcons.Stop(); Tray.Give(); Switcher.Stop(); Wall.Stop(); Deck.Stop(); }
+    public static void Stop() { if (!on) return; on = false; try { Study.Quit(); Free.End(); } catch (Exception e) { Log.Write("study", e); } Hot.Stop(); try { TaskBar.I?.Close(); } catch (Exception e) { Log.Write("stop", e); } Buttons.Stop(); TrayIcons.Stop(); Tray.Give(); Switcher.Stop(); Wall.Stop(); Deck.Stop(); }
 }
 /// <summary>Puts Windows' own taskbar away and brings it back. A small helper process brings it back even if the notch is ended by force.</summary>
 public static class Tray {

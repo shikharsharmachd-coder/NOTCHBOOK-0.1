@@ -23,7 +23,7 @@ public static class Wins {
     public static long Ex(IntPtr h) => GetLong(h, -20).ToInt64();
     public static bool Cloaked(IntPtr h) => DwmGetWindowAttribute(h, 14, out var v, 4) == 0 && v != 0;
     public static string Exe(int pid) { if (exes.TryGetValue(pid, out var e) && (DateTime.UtcNow - e.At).TotalSeconds < 60) return e.Exe; string r = ""; var p = OpenProcess(0x1000, false, pid); if (p != IntPtr.Zero) { var s = new StringBuilder(1024); int n = 1024; if (QueryFullProcessImageName(p, 0, s, ref n)) r = s.ToString(); CloseHandle(p); } if (exes.Count > 300) exes.Clear(); exes[pid] = (r, DateTime.UtcNow); return r; }
-    static int Owner(IntPtr h) { GetWindowThreadProcessId(h, out var pid); if (Class(h) == "ApplicationFrameWindow") { int q = pid; EnumChildWindows(h, (c, _) => { if (Class(c) == "Windows.UI.Core.CoreWindow") { GetWindowThreadProcessId(c, out var k); if (k != pid) { q = k; return false; } } return true; }, IntPtr.Zero); return q; } return pid; }
+    public static int Owner(IntPtr h) { GetWindowThreadProcessId(h, out var pid); if (Class(h) == "ApplicationFrameWindow") { int q = pid; EnumChildWindows(h, (c, _) => { if (Class(c) == "Windows.UI.Core.CoreWindow") { GetWindowThreadProcessId(c, out var k); if (k != pid) { q = k; return false; } } return true; }, IntPtr.Zero); return q; } return pid; }
     /// <summary>The name Windows groups a window by. Empty when it has none of its own.</summary>
     static string AppId(IntPtr h) { try { if (SHGetPropertyStoreForWindow(h, typeof(IStore).GUID, out var s) != 0) return ""; var k = new Key { F = new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), I = 5 }; var r = s.Get(ref k, out var v) == 0 && v.T == 31 ? Marshal.PtrToStringUni(v.P) : ""; PropVariantClear(ref v); Marshal.ReleaseComObject(s); return r ?? ""; } catch (Exception) { return ""; } }
     /// <summary>What Alt+Tab would list, most recent first.</summary>
@@ -34,6 +34,8 @@ public static class Wins {
     }
     /// <summary>The front window that lies under a point of the screen, leaving out this app and see-through overlays.</summary>
     public static IntPtr At(int x, int y) { IntPtr f = IntPtr.Zero; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || (Ex(h) & (0x20 | 0x80)) != 0 || Cloaked(h) || !GetWindowRect(h, out var r) || x < r.L || x >= r.R || y < r.T || y >= r.B) return true; f = h; return false; }, IntPtr.Zero); return f; }
+    /// <summary>Whether an app's window reaches into a strip of the screen, in pixels. The desktop, this app and see-through overlays don't count.</summary>
+    public static bool Under(int l, int r, int y) { bool f = false; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h) || (Ex(h) & (0x20 | 0x80 | 0x08000000)) != 0 || !GetWindowRect(h, out var q) || q.R <= l || q.L >= r || q.T > y || q.B <= y || Cloaked(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || Title(h) == "" || Class(h) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow") return true; f = true; return false; }, IntPtr.Zero); return f; }
     /// <summary>Icon of a window's app.</summary>
     public static System.Windows.Media.ImageSource Icon(Win w) => (w.App != "" ? Shell.Thumb("shell:AppsFolder\\" + w.App, true) : null) ?? (w.Exe != "" ? Shell.Thumb(w.Exe, true) : null);
     static readonly Dictionary<string, string> names = new();

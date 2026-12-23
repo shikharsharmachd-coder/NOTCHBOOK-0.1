@@ -1,6 +1,6 @@
 # NOTCHBOOK
 
-A notch for Windows. It sits at the top of the screen with your music and the time, and opens into eleven pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
+A notch for Windows. It sits at the top of the screen with your music and the time, and opens into thirteen pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
 
 ![The music page](docs/images/music.png)
 
@@ -8,9 +8,11 @@ At rest it stays out of the way:
 
 ![The notch at rest](docs/images/rest.png)
 
+Based on [NOTCHBOOK by saatwiksharma07](https://github.com/saatwiksharma07/NOTCHBOOK). This version adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
+
 ## Get it
 
-**[Download NOTCHBOOK-Setup.exe](https://github.com/saatwiksharma07/NOTCHBOOK/releases/latest/download/NOTCHBOOK-Setup.exe)** (80 MB) and open it. It installs in a few seconds and the notch starts by itself. There is nothing else to download, and it doesn't need an administrator.
+**[Download NOTCHBOOK-Setup.exe](https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1/releases/latest/download/NOTCHBOOK-Setup.exe)** (80 MB) and open it. It installs in a few seconds and the notch starts by itself. There is nothing else to download, and it doesn't need an administrator.
 
 The installer isn't signed, so Windows may show a warning the first time. If you'd rather not run a downloaded program, [build it from the code](#build-it-yourself).
 
@@ -87,10 +89,19 @@ Mute the microphone, test the speakers, microphone and camera, and join your nex
 
 ![Calls](docs/images/calls.png)
 
+### Study
+Focus sessions with breaks and a countdown in the notch. While a session runs, only browsers, music players and the apps you allow stay open; others are minimised, never closed, and a break opens everything again. It also keeps your hours and streak, counts down to exams, reminds you before classes, and gives achievements for the kind of work you do.
+
+The kind of work is told from the app in front and its window title. That happens on your PC, and titles are never kept.
+
+### LeetCode
+Your streak, solved problems and a calendar of the days you practised, from your public profile. Buttons open the profile and today's question.
+
 ## Beyond the notch
 
 All of these are optional and live in Settings:
 
+- **Widgets** outside the notch: LeetCode calendar, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
 - **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit.
 - **Alt+Tab** that shows your windows as a ring, a fan or a flip stack.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
@@ -122,6 +133,8 @@ They work in every app, and you can change them all in **Settings > Shortcuts**.
 | `Ctrl+Alt+W` | Widgets |
 | `Ctrl+Alt+Q` | Quick settings |
 | `Ctrl+Alt+C` | Capture and apps |
+| `Ctrl+Alt+S` | Study |
+| `Ctrl+Alt+G` | LeetCode |
 | `Ctrl+Alt+K` | Play or pause |
 | `Ctrl+Alt+J` / `Ctrl+Alt+L` | Previous / next song |
 
@@ -170,6 +183,7 @@ Task Manager may show a different memory figure, because some of it is Windows c
 There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOTCHBOOK`. The notch goes online only for:
 
 - **Lyrics:** the title, artist and length of the song go to [LRCLIB](https://lrclib.net).
+- **LeetCode:** the user name you type goes to [LeetCode](https://leetcode.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
 
 The phone features work over your own Wi-Fi. Agent progress is read from files and programs on your PC.
@@ -179,8 +193,8 @@ The phone features work over your own Wi-Fi. Agent progress is read from files a
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows.
 
 ```powershell
-git clone https://github.com/saatwiksharma07/NOTCHBOOK
-cd NOTCHBOOK
+git clone https://github.com/shikharsharmachd-coder/NOTCHBOOK-0.1
+cd NOTCHBOOK-0.1
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
