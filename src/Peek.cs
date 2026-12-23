@@ -1,0 +1,33 @@
+using System; using System.Collections.Generic; using System.Linq; using System.Threading.Tasks; using System.Windows; using System.Windows.Controls; using System.Windows.Interop; using System.Windows.Media; using System.Windows.Media.Animation; using System.Windows.Media.Imaging; using System.Windows.Shapes; using System.Windows.Threading;
+using Brushes = System.Windows.Media.Brushes; using Color = System.Windows.Media.Color; using Point = System.Windows.Point; using Rectangle = System.Windows.Shapes.Rectangle; using Image = System.Windows.Controls.Image;
+namespace NOTCHBOOK;
+/// <summary>What an app has open, shown over its place on the notch taskbar: a live picture of each window, with a cross to close it.</summary>
+public class Peek : Window {
+    static readonly Dictionary<IntPtr, BitmapSource> last = new(); public readonly string Key; readonly int side; readonly Point at; readonly Rect cell; readonly Canvas c = new(); readonly Border card = new() { CornerRadius = new(18), BorderThickness = new(1) }; readonly DispatcherTimer tm = new() { Interval = TimeSpan.FromMilliseconds(90) }; readonly Dictionary<IntPtr, Rectangle> pics = new(); List<Wins.Win> ws; int beat, off; bool busy, gone; double px = 300;
+    static double SW => SystemParameters.PrimaryScreenWidth; static double SH => SystemParameters.PrimaryScreenHeight;
+    /// <summary>The place is the outer edge of the bar at that app, and the cell is the app's own spot. Both are in screen units.</summary>
+    public Peek(string key, List<Wins.Win> list, Point place, Rect spot, int s) {
+        Key = key; at = place; cell = spot; side = s; Title = "Window previews"; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; AllowsTransparency = true; Background = null; Topmost = true; ShowInTaskbar = false; ShowActivated = false; Opacity = 0; TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal); TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale); card.Background = Ui.B(Color.FromRgb(Ui.BG.R, Ui.BG.G, Ui.BG.B), .96); card.BorderBrush = Ui.B(Colors.White, .16); card.Child = c; Content = card; Fill(list);
+        SourceInitialized += (_, _) => Native.Ex(new WindowInteropHelper(this).Handle, Native.ToolWindow | Native.NoActivate, true); Loaded += (_, _) => { px = VisualTreeHelper.GetDpi(this).DpiScaleX * 212; BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(110))); tm.Start(); Shoot(); }; tm.Tick += (_, _) => { try { Tick(); } catch (Exception e) { Log.Write("previews", e); } }; Closed += (_, _) => { gone = true; tm.Stop(); };
+    }
+    void Fill(List<Wins.Win> list) {
+        ws = list.Take(10).ToList(); c.Children.Clear(); pics.Clear(); int n = Math.Max(1, ws.Count); double w, h; if (side == 0) { w = Math.Clamp((SW - 40) / n - 8, 112, 212); h = w * .6; } else { h = Math.Clamp((SH - 40) / n - 50, 44, 127); w = Math.Max(150, h / .6); } double cw = w + 12, ch = h + 40;
+        for (int i = 0; i < ws.Count; i++) {
+            var q = ws[i]; var k = Ui.At(c, new Card(cw, ch, 13, Ui.FG, .06, () => { Shut(); Wins.Front(q.H); }), 7 + (side == 0 ? i * (cw + 6) : 0), 7 + (side == 0 ? 0 : i * (ch + 6))); var ic = Wins.Icon(q); if (ic != null) { var im = new Image { Source = ic, Width = 17, Height = 17, IsHitTestVisible = false }; RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality); Ui.At(k.C, im, 9, 8); }
+            Ui.Txt(k.C, q.Title, 32, 16, 12.5, 600, 1, "left", cw - 64); var x = Ui.At(k.C, new Card(24, 24, 12, Ui.FG, .1, () => { Wins.Close(q.H); off = -8; }) { ToolTip = "Close" }, cw - 29, 4.5); Ui.Ico(x.C, "x", 12, 12, 11, .95, null, 2.4);
+            var r = Ui.At(k.C, new Rectangle { Width = w, Height = h, RadiusX = 9, RadiusY = 9, Fill = Ui.Grad(Ui.C("#454957"), Ui.C("#2b2e39")), IsHitTestVisible = false }, 6, 34); RenderOptions.SetBitmapScalingMode(r, BitmapScalingMode.HighQuality); pics[q.H] = r; var old = last.GetValueOrDefault(q.H) ?? Roots.Old(q.H); if (old != null) Put(r, old); else if (ic != null) { double z = Math.Min(44, h * .5); Ui.At(k.C, new Image { Source = ic, Width = z, Height = z, IsHitTestVisible = false, Tag = "wait" }, 6 + w / 2 - z / 2, 34 + h / 2 - z / 2); }
+        }
+        Width = (side == 0 ? n * (cw + 6) - 6 : cw) + 16; Height = (side == 0 ? ch : n * (ch + 6) - 6) + 16; double Held(double v, double size, double all) => Math.Clamp(v, 6, Math.Max(6, all - size - 6)); Left = side switch { 0 => Held(at.X - Width / 2, Width, SW), 1 => at.X + 9, _ => at.X - Width - 9 }; Top = side == 0 ? at.Y - Height - 9 : Held(at.Y - Height / 2, Height, SH);
+    }
+    static void Put(Rectangle r, BitmapSource b) { var f = new ImageBrush(b) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top }; f.Freeze(); r.Fill = f; if (r.Parent is Canvas k) foreach (var w in k.Children.OfType<Image>().Where(i => i.Tag is "wait").ToArray()) k.Children.Remove(w); }
+    /// <summary>Stays while the cursor is on it, on the app's spot, or on the way between the two.</summary>
+    void Tick() {
+        beat++; Native.GetCursorPos(out var q); var m = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity; var p = m.Transform(new Point(q.X, q.Y)); var mine = new Rect(Left - 5, Top - 5, Width + 10, Height + 10); var way = Rect.Inflate(cell, side == 0 ? 0 : 16, side == 0 ? 16 : 0); off = mine.Contains(p) || way.Contains(p) ? Math.Min(off, 0) : off + 1; if (off > 3) { Shut(); return; }
+        if (beat % 4 == 0) { var live = ws.Where(w => Wins.IsWindow(w.H) && Wins.IsWindowVisible(w.H)).ToList(); if (live.Count == 0) { Shut(); return; } if (live.Count != ws.Count) { Fill(live); Shoot(); } } if (beat % 13 == 0) Shoot();
+    }
+    /// <summary>Takes the pictures away from the drawing, so the bar never waits for a slow app.</summary>
+    void Shoot() {
+        if (busy || gone) return; busy = true; var todo = ws.Where(w => !Wins.IsIconic(w.H)).Select(w => w.H).ToArray(); double want = px * 1.15; Task.Run(() => { foreach (var h in todo) { if (gone) break; try { var b = Switcher.Picture(h); if (b == null) continue; double k = want / b.PixelWidth; if (k < .85) { var s = new TransformedBitmap(b, new ScaleTransform(k, k)); s.Freeze(); var d = new CachedBitmap(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad); d.Freeze(); b = d; } Dispatcher.BeginInvoke(new Action(() => { if (last.Count > 40) last.Clear(); last[h] = b; if (!gone && pics.TryGetValue(h, out var r)) Put(r, b); })); } catch (Exception e) { Log.Write("preview", e); } } Dispatcher.BeginInvoke(new Action(() => busy = false)); });
+    }
+    public void Shut() { if (gone) return; gone = true; Close(); }
+}

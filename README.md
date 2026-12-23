@@ -102,7 +102,7 @@ Both are off until you turn them on in **Settings > Coding**, so people who use 
 All of these are optional and live in Settings:
 
 - **Widgets** outside the notch: LeetCode and GitHub calendars, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
-- **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit.
+- **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit. Rest the cursor on an open app to see its windows.
 - **Alt+Tab** that grows a root from a character in the middle to every window, sized to fit however many are open. The chosen one glows. Pick from 40 characters or use your own picture or GIF. A ring, a fan and a flip stack are there too.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
 - **Gaming** settings for what the notch does during full-screen games and videos.

@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 namespace NOTCHBOOK;
 /// <summary>The windows on the desktop, front to back, and small facts about them.</summary>
 public static class Wins {
-    public class Win { public IntPtr H; public string Title, Exe, App; public int Pid; public bool Min; }
+    public class Win { public IntPtr H; public string Title, Exe, App; public int Pid; public bool Min, Frame; }
     delegate bool Each(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr l); [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, Each f, IntPtr l);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
@@ -26,18 +26,31 @@ public static class Wins {
     public static int Owner(IntPtr h) { GetWindowThreadProcessId(h, out var pid); if (Class(h) == "ApplicationFrameWindow") { int q = pid; EnumChildWindows(h, (c, _) => { if (Class(c) == "Windows.UI.Core.CoreWindow") { GetWindowThreadProcessId(c, out var k); if (k != pid) { q = k; return false; } } return true; }, IntPtr.Zero); return q; } return pid; }
     /// <summary>The name Windows groups a window by. Empty when it has none of its own.</summary>
     static string AppId(IntPtr h) { try { if (SHGetPropertyStoreForWindow(h, typeof(IStore).GUID, out var s) != 0) return ""; var k = new Key { F = new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), I = 5 }; var r = s.Get(ref k, out var v) == 0 && v.T == 31 ? Marshal.PtrToStringUni(v.P) : ""; PropVariantClear(ref v); Marshal.ReleaseComObject(s); return r ?? ""; } catch (Exception) { return ""; } }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetApplicationUserModelId(IntPtr p, ref int n, StringBuilder s); static readonly Dictionary<int, (string Exe, string Id)> ids = new();
+    /// <summary>The identity of a Store app, old kind or new. WhatsApp and many others are ordinary programs inside a package, and only the package knows their logo. Empty for all others.</summary>
+    static string Known(IntPtr h, int pid, bool frame) {
+        if (frame && AppId(h) is { Length: > 0 } a) return a; var exe = Exe(pid); if (exe.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) < 0) return ""; lock (ids) if (ids.TryGetValue(pid, out var k) && k.Exe == exe) return k.Id; string id = ""; var p = OpenProcess(0x1000, false, pid); if (p != IntPtr.Zero) { var s = new StringBuilder(300); int n = 300; if (GetApplicationUserModelId(p, ref n, s) == 0) id = s.ToString(); CloseHandle(p); } lock (ids) { if (ids.Count > 200) ids.Clear(); ids[pid] = (exe, id); } return id;
+    }
     /// <summary>What Alt+Tab would list, most recent first.</summary>
     public static List<Win> List(bool own = true) {
         var l = new List<Win>(); EnumWindows((h, _) => {
             if (!IsWindowVisible(h)) return true; long x = Ex(h); bool app = (x & 0x40000) != 0; if (!app && ((x & (0x80 | 0x08000000)) != 0 || GetWindow(h, 4) != IntPtr.Zero)) return true; if (Cloaked(h)) return true; var c = Class(h); if (c is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Windows.UI.Core.CoreWindow") return true;
-            var t = Title(h); if (t == "") return true; int pid = Owner(h); if (pid == me && !own) return true; if (!GetWindowRect(h, out var r) || r.R - r.L < 2 && !IsIconic(h)) return true; l.Add(new() { H = h, Title = t, Pid = pid, Exe = Exe(pid), App = c == "ApplicationFrameWindow" ? AppId(h) : "", Min = IsIconic(h) }); return true; }, IntPtr.Zero); return l;
+            var t = Title(h); if (t == "") return true; int pid = Owner(h); if (pid == me && !own) return true; if (!GetWindowRect(h, out var r) || r.R - r.L < 2 && !IsIconic(h)) return true; l.Add(new() { H = h, Title = t, Pid = pid, Exe = Exe(pid), App = Known(h, pid, c == "ApplicationFrameWindow"), Frame = c == "ApplicationFrameWindow", Min = IsIconic(h) }); return true; }, IntPtr.Zero); return l;
     }
     /// <summary>The front window that lies under a point of the screen, leaving out this app and see-through overlays.</summary>
     public static IntPtr At(int x, int y) { IntPtr f = IntPtr.Zero; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || (Ex(h) & (0x20 | 0x80)) != 0 || Cloaked(h) || !GetWindowRect(h, out var r) || x < r.L || x >= r.R || y < r.T || y >= r.B) return true; f = h; return false; }, IntPtr.Zero); return f; }
     /// <summary>Whether an app's window reaches into a strip of the screen, in pixels. The desktop, this app and see-through overlays don't count.</summary>
     public static bool Under(int l, int r, int y) { bool f = false; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h) || (Ex(h) & (0x20 | 0x80 | 0x08000000)) != 0 || !GetWindowRect(h, out var q) || q.R <= l || q.L >= r || q.T > y || q.B <= y || Cloaked(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || Title(h) == "" || Class(h) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow") return true; f = true; return false; }, IntPtr.Zero); return f; }
     /// <summary>Icon of a window's app.</summary>
-    public static System.Windows.Media.ImageSource Icon(Win w) => (w.App != "" ? Shell.Thumb("shell:AppsFolder\\" + w.App, true) : null) ?? (w.Exe != "" ? Shell.Thumb(w.Exe, true) : null);
+    public static System.Windows.Media.ImageSource Icon(Win w) => (w.App != "" ? Shell.Thumb("shell:AppsFolder\\" + w.App, true) : null) ?? (HasIcon(w.Exe) ? Shell.Thumb(w.Exe, true) : null) ?? Shown(w) ?? (w.Exe != "" ? Shell.Thumb(w.Exe, true) : null);
+    /// <summary>The logo of a program that may be open right now.</summary>
+    public static System.Windows.Media.ImageSource IconOf(string exe) => HasIcon(exe) && Family(exe) == "" ? Shell.Thumb(exe, true) : List(false).FirstOrDefault(w => w.Exe == exe) is { } o ? Icon(o) : Shell.Thumb(exe, true);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int ExtractIconExW(string f, int i, IntPtr a, IntPtr b, int n); [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] static extern IntPtr Send(IntPtr h, int m, IntPtr w, IntPtr l, int f, int ms, out IntPtr r); [DllImport("user32.dll", EntryPoint = "GetClassLongPtrW")] static extern IntPtr GetClassLong(IntPtr h, int i);
+    static readonly Dictionary<string, bool> has = new(); static readonly Dictionary<string, System.Windows.Media.ImageSource> drawn = new();
+    /// <summary>Whether a program file has an icon in it. Without one, Windows would hand out its plain white window.</summary>
+    public static bool HasIcon(string exe) { if (string.IsNullOrEmpty(exe)) return false; if (has.TryGetValue(exe, out var b)) return b; return has[exe] = ExtractIconExW(exe, -1, IntPtr.Zero, IntPtr.Zero, 0) > 0; }
+    /// <summary>The icon a window shows in its own title bar.</summary>
+    static System.Windows.Media.ImageSource Shown(Win w) { if (w.H == IntPtr.Zero) return null; if (w.Exe != "" && drawn.TryGetValue(w.Exe, out var d)) return d; try { IntPtr i = IntPtr.Zero; foreach (int k in new[] { 1, 2, 0 }) if (i == IntPtr.Zero) Send(w.H, 0x7F, new IntPtr(k), IntPtr.Zero, 2, 80, out i); if (i == IntPtr.Zero) i = GetClassLong(w.H, -14); if (i == IntPtr.Zero) i = GetClassLong(w.H, -34); if (i == IntPtr.Zero) return null; var s = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(i, System.Windows.Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions()); s.Freeze(); if (w.Exe != "") drawn[w.Exe] = s; return s; } catch (Exception) { return null; } }
     static readonly Dictionary<string, string> names = new();
     public static string Name(string exe) { if (exe == "") return "App"; if (names.TryGetValue(exe, out var n)) return n; try { n = FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch (Exception) { } if (string.IsNullOrWhiteSpace(n)) n = Path.GetFileNameWithoutExtension(exe); return names[exe] = n.Trim(); }
 
