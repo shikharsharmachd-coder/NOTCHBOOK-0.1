@@ -1,6 +1,6 @@
 # NOTCHBOOK
 
-A notch for Windows. It sits at the top of the screen with your music and the time, and opens into twelve pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
+A notch for Windows. It sits at the top of the screen with your music and the time, and opens into thirteen pages when you point at it: music with live lyrics, notifications, AI agents, files, clipboard, quick settings and more.
 
 ![The music page](docs/images/music.png)
 
@@ -92,10 +92,14 @@ Focus sessions with breaks and a countdown in the notch. While a session runs, o
 
 The kind of work is told from the app in front and its window title. That happens on your PC, and titles are never kept.
 
+### LeetCode
+Your streak, solved problems and a calendar of the days you practised, from your public profile. Buttons open the profile and today's question.
+
 ## Beyond the notch
 
 All of these are optional and live in Settings:
 
+- **Widgets** outside the notch: LeetCode calendar, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
 - **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit.
 - **Alt+Tab** that shows your windows as a ring, a fan or a flip stack.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
@@ -128,6 +132,7 @@ They work in every app, and you can change them all in **Settings > Shortcuts**.
 | `Ctrl+Alt+Q` | Quick settings |
 | `Ctrl+Alt+C` | Capture and apps |
 | `Ctrl+Alt+S` | Study |
+| `Ctrl+Alt+G` | LeetCode |
 | `Ctrl+Alt+K` | Play or pause |
 | `Ctrl+Alt+J` / `Ctrl+Alt+L` | Previous / next song |
 
@@ -176,6 +181,7 @@ Task Manager may show a different memory figure, because some of it is Windows c
 There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOTCHBOOK`. The notch goes online only for:
 
 - **Lyrics:** the title, artist and length of the song go to [LRCLIB](https://lrclib.net).
+- **LeetCode:** the user name you type goes to [LeetCode](https://leetcode.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
 
 The phone features work over your own Wi-Fi. Agent progress is read from files and programs on your PC.

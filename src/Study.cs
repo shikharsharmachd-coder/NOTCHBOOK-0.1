@@ -145,7 +145,7 @@ class StudyTab : Tab {
     public override double Height => 284; int view; TextBlock clock, doing, did; Rectangle bar; readonly Spring apps = Flow.New(), plan = Flow.New(), wins = Flow.New(); string note;
     static readonly string[] Views = { "Focus", "Apps", "Plan", "Awards" }; static readonly double[] Wide = { 68, 60, 58, 72 };
     public override void Build() {
-        clock = doing = did = null; bar = null; T("Study", -272, 63, 17, 600); double x = 276 - Wide.Sum() - 18; for (int i = 0; i < 4; i++) { int k = i; Ui.Btn(C, Views[i], O + x, 47, Wide[i], 32, () => { if (view == k) return; view = k; note = null; N.Rebuild(); }, view == i); x += Wide[i] + 6; }
+        clock = doing = did = null; bar = null; T("Study", -272, 63, 17, 600); Free.Grip(C, O - 212, 47, view == 2 ? "plan" : "study"); double x = 276 - Wide.Sum() - 18; for (int i = 0; i < 4; i++) { int k = i; Ui.Btn(C, Views[i], O + x, 47, Wide[i], 32, () => { if (view == k) return; view = k; note = null; N.Rebuild(); }, view == i); x += Wide[i] + 6; }
         switch (view) { case 1: Apps1(); break; case 2: Plan(); break; case 3: Wins1(); break; default: if (Study.On) Run(); else Ready(); break; } Tick(0);
     }
     static void Round(Canvas c, string ic, double x, double y, Action a, string tip) { var k = Ui.At(c, new Card(28, 28, 14, Ui.FG, .14, a) { ToolTip = tip }, x - 14, y - 14); Ui.Ico(k.C, ic, 14, 14, 13, 1, null, 2.2); }

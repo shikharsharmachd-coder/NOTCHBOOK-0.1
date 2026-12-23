@@ -4,7 +4,7 @@ namespace NOTCHBOOK;
 /// <summary>The settings window. It pours out of the notch as a plain sheet, fills in, and pours back when closed.</summary>
 public class Panel : Window {
     public const double SW = 800, M = 46, TopY = 96; public static Panel I; public static string Page = "General"; readonly double SH = Math.Clamp(SystemParameters.PrimaryScreenHeight - TopY - 130, 480, 640);
-    static readonly (string Name, string Icon)[] Pages = { ("General", "sliders"), ("Appearance", "palette"), ("Taskbar", "bar"), ("Alt+Tab", "stack"), ("Wallpaper", "pic"), ("Gaming", "pad"), ("Study", "book"), ("Phone", "phone"), ("Shortcuts", "keys") };
+    static readonly (string Name, string Icon)[] Pages = { ("General", "sliders"), ("Appearance", "palette"), ("Taskbar", "bar"), ("Alt+Tab", "stack"), ("Wallpaper", "pic"), ("Gaming", "pad"), ("Study", "book"), ("Widgets", "grid"), ("Phone", "phone"), ("Shortcuts", "keys") };
     static Cfg S => Cfg.I; static Notch N => Notch.I; static readonly Dictionary<string, Spring> at = new();
     readonly Canvas root = new(), inner = new(), side = new(), body = new(); readonly Border sheet = new() { ClipToBounds = false }; readonly Shade shadow = new(); readonly Spring pw = new(0, 13, .8), ph = new(0, 10.5, .84); Rect from; bool frames, closing, filled; TimeSpan last; double offX, offY, homeX; Preview look; public int Frames; public bool Ready => filled; public Canvas Inner => inner; public Flow List;
 
@@ -58,7 +58,7 @@ public class Panel : Window {
         for (int i = 0; i < Pages.Length; i++) { var p = Pages[i]; bool me = p.Name == Page; var k = Ui.At(side, new Card(176, 38, 12, Ui.FG, me ? .15 : 0, () => Go(p.Name)), 14, 64 + i * 42); if (!me) k.Fill = Brushes.Transparent; Ui.Ico(k.C, p.Icon, 23, 19, 18, me ? 1 : .75, null, 1.9); Ui.Txt(k.C, p.Name, 43, 18.5, 14, me ? 600 : 500, me ? 1 : .85); }
         Ui.At(side, new Rectangle { Width = 1, Height = SH - 40, Fill = Ui.B(Ui.FG, .1), IsHitTestVisible = false }, 204, 20); var q = Ui.At(side, new Card(32, 32, 16, Ui.FG, .1, Shut) { ToolTip = "Close" }, SW - 48, 14); Ui.Ico(q.C, "x", 16, 16, 15, .9, null, 2.2);
         Ui.Txt(body, Page, X, 31, 24, 700, 1, "left", 400); double top = 60; if (Page == "Appearance") { look = Ui.At(body, new Preview(PWd, 156), X, 60); top = 228; }
-        c = new Canvas { Width = PWd + 12 }; y = 4; switch (Page) { case "General": General(); break; case "Appearance": Looks1(); break; case "Taskbar": Bar(); break; case "Alt+Tab": Tabs1(); break; case "Wallpaper": Walls(); break; case "Gaming": Game(); break; case "Study": Learn(); break; case "Shortcuts": Shorts(); break; default: Phone(); break; }
+        c = new Canvas { Width = PWd + 12 }; y = 4; switch (Page) { case "General": General(); break; case "Appearance": Looks1(); break; case "Taskbar": Bar(); break; case "Alt+Tab": Tabs1(); break; case "Wallpaper": Walls(); break; case "Gaming": Game(); break; case "Study": Learn(); break; case "Widgets": Loose(); break; case "Shortcuts": Shorts(); break; default: Phone(); break; }
         var page = c; if (!at.TryGetValue(Page, out var sp)) at[Page] = sp = Flow.New(); double view = SH - top - 16; Flow f = null; f = new Flow(sp, false, X, top, PWd + 12, view, Math.Max(view, y + 8), 0, 1, _ => Ui.At(f.Inner, page, X, top)); Ui.At(body, f, X, top); f.Ready(body); List = f; nav.Again();
     }
 
@@ -128,6 +128,10 @@ public class Panel : Window {
         if (Extras.Rival() && !S.Alt) Note("NotchPixel can also change Alt+Tab. If both are on, turn NotchPixel's off.", Ui.C("#f2c14e"));
         Toggle("Use the notch's Alt+Tab", "Hold Alt and press Tab to move through your windows. Let go of Alt to switch, press Esc to stay, or click a window. It never takes over in a full-screen game.", () => S.Alt, v => { S.Alt = v; Extras.Apply(); });
         Chips("Style", "Ring turns your windows on a circle. Fan spreads them like playing cards. Flip stacks them and flips through.", new[] { "Ring", "Fan", "Flip" }, S.AltStyle, i => S.AltStyle = i); Button("See it", "Shows the chosen style with your open windows. Nothing is switched.", "Preview", () => Switcher.Demo(), "eye");
+    }
+    void Loose() {
+        Note("Widgets can live outside the notch. Drag them where you like: on the wallpaper they stay behind your apps, on an app they stay above it. Right-click one to change its size, keep it above apps or remove it.");
+        foreach (var k in Free.Kinds) { var id = k.Id; Toggle(k.Name, k.About, () => Free.Shown(id), v => { if (v) Free.Put(id); else Free.Shed(id); }); }
     }
     void Learn() {
         Toggle("Keep other apps away", "During a study session only browsers, music players and the apps you allow stay open. Others are minimised, never closed. A break opens everything again.", () => S.StudyBlock, v => S.StudyBlock = v);
