@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Jelly avatars</title>
+<meta name="claude:search" content="Design sheet for jelly characters that stand for coding agents in a desktop notch. Shows four soft characters, five moods, how the wobble works, and how they sit in the notch. Poke a character to make it wobble.">
+<style>
+:root{color-scheme:dark;--bg:#1f5265;--deep:#143c4c;--ink:#fff;--soft:#cfe3e8;--night:#0b0c0d;--pop:#ffd34e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(4vw,16px)}section>*{max-width:1160px;margin-inline:auto}
+h1,h2{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;line-height:1.05;margin:0 auto 8px;letter-spacing:-.01em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}
+p{margin:0 auto;color:var(--soft);max-width:1160px}canvas{display:block;width:100%;touch-action:manipulation}
+.deep{background:var(--deep)}.night{background:var(--night)}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.cast canvas{aspect-ratio:1/1.05;cursor:pointer}.cast div{text-align:center}.cast b{display:block;font-size:20px}.cast span{color:var(--soft);font-size:14.5px;display:block;padding-inline:6px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 8px;margin-top:20px}.moods canvas{aspect-ratio:1}.moods div{text-align:center}.moods b{font-size:17px}.moods small{display:block;color:var(--soft);font-size:13.5px;line-height:1.35;padding:0 4px 8px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px}.how canvas{aspect-ratio:1}.how b{display:block;font-size:17px}.how span{color:var(--soft);font-size:15px}
+#say{min-height:28px;margin-top:10px;font-size:17px;color:#fff;font-weight:600}
+@media(max-width:640px){.cast,.how{grid-template-columns:1fr 1fr}.moods small{font-size:13px;padding:0}.moods b{font-size:14px}.moods{gap:4px 2px}}
+</style></head><body>
+<section><h1>Jelly avatars</h1><p>One soft character for each agent. Click any of them to poke it.</p><div class="cast" id="cast"></div></section>
+<section class="deep"><h2>The mood tells you the state</h2><p>You can read it from the shape alone, even at the size of the ball.</p><div class="moods" id="moods"></div></section>
+<section class="night"><h2>In the notch</h2><p>The same character works on the card, then hops out as the ball when it finishes.</p><canvas id="scene" style="margin-top:20px;aspect-ratio:760/300"></canvas><p id="say"></p></section>
+<section><h2>How the jelly works</h2><p>Four layers, drawn in this order.</p><div class="how" id="how"></div></section>
+<script>{
+const T=Math.PI*2,N=56,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const K={
+ claude:{name:'Claude',txt:'Coral, soft sun with eight round lobes',c:['#ffb08c','#e0673f','#a83c1d'],r:a=>.94+.085*Math.cos(8*a)},
+ codex:{name:'Codex',txt:'Pearl, six petals folded into a knot',c:['#ffffff','#c9d3dc','#7f90a0'],r:a=>.93+.075*Math.cos(6*a+Math.PI)},
+ gemini:{name:'Gemini',txt:'Blue to pink, a puffy four-point star',c:['#8fc0ff','#6f7ef0','#c0609c'],r:a=>.92+.19*Math.cos(4*a)+.03*Math.cos(8*a)},
+ own:{name:'Your own agent',txt:'A gumdrop in its own colour',c:['#a9f2dc','#43bfa2','#1d7a68'],r:a=>{let d=a+Math.PI/2;d=Math.atan2(Math.sin(d),Math.cos(d));return .9+.3*Math.exp(-d*d/.13)+.04*Math.cos(2*a)}}};
+const M={ready:'Ready',working:'Working',waiting:'Waiting for you',done:'Finished',stopped:'Stopped'};
+class Jelly{
+ constructor(kind,mood,part=.55){this.k=K[kind];this.mood=mood;this.part=part;this.lv=part;this.d=new Float32Array(N);this.v=new Float32Array(N);this.s=1;this.sv=0;this.y=0;this.yv=0;this.ph=Math.random()*6;this.next=0;this.flat=0}
+ poke(a,p=.5){for(let i=0;i<N;i++){let q=i/N*T-a;q=Math.atan2(Math.sin(q),Math.cos(q));this.v[i]-=p*9*Math.exp(-q*q/.25);}this.sv-=p*3}
+ step(dt,t){
+  const m=this.mood,p=t+this.ph;let goal=1,flat=0;
+  if(m==='ready')goal=.93+.035*Math.sin(p*1.5);else if(m==='working')goal=1+.045*Math.sin(p*5);else if(m==='waiting')goal=1.05+.02*Math.sin(p*3);else if(m==='stopped'){goal=.56;flat=1}
+  if(m==='done'&&this.y>=0&&t>this.next){this.yv=-2.9;this.sv=5;this.next=t+1.5}
+  this.flat+=(flat-this.flat)*Math.min(1,dt*6);this.lv+=((m==='done'?1:m==='ready'?0:this.part)-this.lv)*Math.min(1,dt*3);
+  for(let n=0;n<4;n++){const h=dt/4;this.sv+=((goal-this.s)*150-this.sv*7)*h;this.s+=this.sv*h;
+   this.yv+=(this.y<0?8.5:0)*h;this.y+=this.yv*h;if(this.y>0){this.y=0;this.sv-=this.yv*2.4;for(let i=0;i<N;i++)this.v[i]+=Math.sin(i/N*T)*this.yv*.5;this.yv=0}
+   for(let i=0;i<N;i++){const l=this.d[(i+N-1)%N],r=this.d[(i+1)%N];this.v[i]+=(-95*this.d[i]+420*(l+r-2*this.d[i])-5*this.v[i])*h}for(let i=0;i<N;i++)this.d[i]=Math.max(-.5,Math.min(.35,this.d[i]+this.v[i]*h))}
+ }
+ pts(R,t){const sy=Math.max(.35,this.s),sx=1/Math.sqrt(sy),o=[];for(let i=0;i<N;i++){const a=i/N*T;let r=this.k.r(a)*(1-this.flat*.12)+this.flat*(.1+.05*Math.cos(3*a+1))+this.d[i];
+   if(this.mood==='waiting'){const h=-.72+.16*Math.sin(t*7);let q=a-h;q=Math.atan2(Math.sin(q),Math.cos(q));r+=(.5+.86-this.k.r(a)*.86)*Math.exp(-q*q/.034)}
+   let x=Math.cos(a)*r*sx,y=Math.sin(a)*r*sy;const fl=.8*sy;if(y>fl)y=fl+(y-fl)*.22;o.push([x*R,y*R+(this.y*.42+(1-sy)*.82)*R])}return o}
+ path(c,p){c.beginPath();for(let i=0;i<N;i++){const a=p[i],b=p[(i+1)%N],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?c.quadraticCurveTo(a[0],a[1],m[0],m[1]):c.moveTo(m[0],m[1])}c.quadraticCurveTo(p[0][0],p[0][1],(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2);c.closePath()}
+ draw(c,x,y,R,t,o={}){
+  const p=this.pts(R,t),k=this.k.c,sy=Math.max(.35,this.s),cy=(this.y*.42+(1-sy)*.82)*R;c.save();c.translate(x,y);
+  if(!o.noShadow){const w=R*(1+this.y*.25)/Math.sqrt(sy);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,R*.93,Math.max(1,w*.8),R*.1,0,0,T);c.fill()}
+  this.path(c,p);if(o.only==='skin'){this.bones(c,p,R,cy);c.restore();return}
+  c.save();c.clip();
+  let g=c.createLinearGradient(0,-R+cy,0,R*.85);g.addColorStop(0,k[0]);g.addColorStop(.55,k[1]);g.addColorStop(1,k[2]);c.fillStyle=g;c.globalAlpha=this.mood==='stopped'?.62:1;c.fillRect(-2*R,-3*R,4*R,5*R);c.globalAlpha=1;
+  if(o.only!=='body'){
+   const top=R*.8-(R*.8+R*.95*sy-cy)*this.lv,working=this.mood!=='ready'&&this.mood!=='stopped';
+   if(this.lv<.98){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.moveTo(-2*R,-3*R);c.lineTo(2*R,-3*R);for(let i=20;i>=0;i--){const X=(i/20*4-2)*R;c.lineTo(X,top+Math.sin(i*.9+t*(working?4:1))*R*.035)}c.closePath();c.fill();}
+   if(working&&R>24)for(let i=0;i<5;i++){const q=(t*.35+i*.23)%1,Y=R*.75-q*(R*.75-top);c.fillStyle='rgba(255,255,255,'+(.42*(1-q))+')';c.beginPath();c.arc(Math.sin(i*2.4+t)*R*.5,Y,R*(.03+.012*(i%3)),0,T);c.fill()}
+  }
+  if(!o.only||o.only==='light'){c.lineWidth=R*.13;c.strokeStyle='rgba(255,255,255,.3)';this.path(c,p);c.stroke();c.fillStyle='rgba(255,255,255,.78)';c.save();c.translate(-R*.4,cy-R*.5*sy);c.rotate(-.65);c.beginPath();c.ellipse(0,0,R*.17,R*.075,0,0,T);c.fill();c.restore();c.beginPath();c.arc(-R*.58,cy-R*.27*sy,R*.045,0,T);c.fill();c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(R*.12,R*.68,R*.45,R*.09,0,0,T);c.fill()}
+  c.restore();if(!o.only)this.face(c,R,cy+R*.06*sy,sy,t);c.restore();
+  if(!o.only&&this.mood==='done'&&R>24)for(let i=0;i<6;i++){const q=(t*.8+i/6)%1,a=i/6*T+.3;c.fillStyle='rgba(255,211,78,'+(1-q)+')';star(c,x+Math.cos(a)*R*(1+.4*q),y-R*.1+Math.sin(a)*R*(1+.4*q),R*.08*(1-q*.5))}
+ }
+ bones(c,p,R,cy){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.stroke();for(let i=0;i<N;i+=4){c.strokeStyle='rgba(255,255,255,.3)';c.beginPath();const n=9;for(let j=0;j<=n;j++){const q=j/n,w=(j%2?1:-1)*(j&&j<n?R*.025:0),X=p[i][0]*q,Y=cy+(p[i][1]-cy)*q,a=Math.atan2(p[i][1]-cy,p[i][0]);c.lineTo(X-Math.sin(a)*w,Y+Math.cos(a)*w)}c.stroke();c.fillStyle='#ffd34e';c.beginPath();c.arc(p[i][0],p[i][1],R*.04,0,T);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(0,cy,R*.06,0,T);c.fill()}
+ face(c,R,y,sy,t){
+  const m=this.mood,e=R*.27,blink=(t+this.ph)%3.7<.13,ink='#1b1416';c.strokeStyle=c.fillStyle=ink;c.lineCap='round';c.lineWidth=Math.max(1.2,R*.07);let lx=0,ly=0;if(m==='working'){lx=Math.sin(t*2.2)*.07*R;ly=.03*R}if(m==='waiting')ly=-.05*R;
+  for(const s of[-1,1]){const X=s*e+lx,Y=y+ly;c.beginPath();
+   if(m==='ready'||blink&&m!=='done'&&m!=='stopped'){c.arc(X,Y-R*.03,R*.1,.25,Math.PI-.25);c.stroke()}
+   else if(m==='done'){c.arc(X,Y+R*.05,R*.12,Math.PI+.2,T-.2);c.stroke()}
+   else if(m==='stopped'){c.moveTo(X-R*.08,Y-R*.07);c.lineTo(X+R*.08,Y+R*.07);c.moveTo(X+R*.08,Y-R*.07);c.lineTo(X-R*.08,Y+R*.07);c.stroke()}
+   else{const b=m==='waiting'?1.18:1;c.ellipse(X,Y,R*.1*b,R*.135*b,0,0,T);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(X-R*.03,Y-R*.055,R*.038,0,T);c.fill();c.fillStyle=ink}}
+  if(R>20&&m!=='stopped'){c.fillStyle='rgba(255,70,90,.28)';for(const s of[-1,1]){c.beginPath();c.ellipse(s*R*.47+lx*.5,y+R*.17,R*.09,R*.055,0,0,T);c.fill()}c.fillStyle=ink}
+  const Y=y+R*.2;c.beginPath();if(m==='done'){c.arc(0,Y-R*.03,R*.13,.05,Math.PI-.05);c.closePath();c.fill()}else if(m==='waiting'){c.ellipse(lx,Y+R*.02,R*.05,R*.065,0,0,T);c.fill()}else if(m==='stopped'){c.arc(0,Y+R*.07,R*.08,Math.PI+.4,T-.4);c.stroke()}else if(m==='ready'){c.ellipse(0,Y,R*.035,R*.03,0,0,T);c.fill()}else{c.arc(lx,Y-R*.05,R*.08,.35,Math.PI-.35);c.stroke()}
+  if(m==='ready'&&R>24){for(let i=0;i<2;i++){const q=(t*.35+i*.5)%1;c.globalAlpha=1-q;c.fillStyle='#fff';c.font=`700 ${R*(.16+.1*q)}px "Segoe UI",sans-serif`;c.fillText('z',R*(.72+.2*q),y-R*(.55+.5*q))}c.globalAlpha=1}
+ }}
+function star(c,x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i/8*T-Math.PI/2,q=i%2?r*.4:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+const items=[];function add(cv,j,scale,o){for(let n=0;n<240;n++)j.step(.016,n*.016-4);j.next=0;items.push({cv,j,scale,o,on:true});const it=items.at(-1);io.observe(cv);cv._it=it;cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();j.poke(Math.atan2(e.clientY-b.top-b.height*.52,e.clientX-b.left-b.width/2),.62)})}
+const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.target._it)e.target._it.on=e.isIntersecting}));
+const $=i=>document.getElementById(i);
+$('cast').innerHTML=Object.values(K).map(k=>`<div><canvas></canvas><b>${k.name}</b><span>${k.txt}</span></div>`).join('');Object.keys(K).forEach((k,i)=>add($('cast').querySelectorAll('canvas')[i],new Jelly(k,'working',[.5,.7,.35,.6][i]),.36));
+const why={ready:'Asleep and empty',working:'Fills up as the % grows',waiting:'Puts a hand up',done:'Full, and jumps for joy',stopped:'Melts into a puddle'};
+$('moods').innerHTML=Object.keys(M).map(m=>`<div><b>${M[m]}</b><small>${why[m]}</small></div>`).join('')+Object.keys(K).map(()=>Object.keys(M).map(m=>`<div><canvas aria-label="${M[m]}"></canvas></div>`).join('')).join('');
+{let i=0;const cs=$('moods').querySelectorAll('canvas');for(const k in K)for(const m in M)add(cs[i++],new Jelly(k,m,.5),.32)}
+const lay=[['skin','A springy skin','56 points on springs, tied to their neighbours. A push travels around the edge, so it wobbles.'],['body','Clear body','Light at the top, darker below, so it looks see-through.'],['fill','The filling','Rises with the real percentage. With no percentage, it just sloshes at half.'],['light','Shine and face','A glossy spot, a bright rim, then the eyes and mouth that carry the mood.']];
+$('how').innerHTML=lay.map(l=>`<div><canvas></canvas><b>${l[1]}</b><span>${l[2]}</span></div>`).join('');lay.forEach((l,i)=>{const j=new Jelly('claude','working',.5);add($('how').querySelectorAll('canvas')[i],j,.34,i<3?{only:l[0]}:{});items.at(-1).shake=true});
+/* the notch, 760 x 300 */
+const sc=$('scene'),A=new Jelly('claude','working',.25),B=new Jelly('gemini','waiting',.4),C=new Jelly('own','ready',0),D=new Jelly('claude','done',1);D.y=0;add(sc,A,0);items.pop();
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function scene(c,t,dt){
+ const q=t%15,op=1-ease((q-9.2)/.7)+ease((q-14.3)/.7),pc=q<2?.25:q<4?.5:q<6?.75:1,fin=q>=6.6&&q<14.6;A.part=pc;A.mood=fin?'done':'working';for(const j of[A,B,C])j.step(dt,t);
+ c.fillStyle='#1f5265';rr(c,0,0,760,300,18);c.fill();const w=150+454*op,h=38+246*op,x=380-w/2;c.fillStyle='#0b0c0d';rr(c,x,-20,w,h+20,16+14*op);c.fill();
+ c.textBaseline='middle';c.fillStyle='#fff';if(op<.3){c.globalAlpha=1-op/.3;c.font='600 15px "Segoe UI",sans-serif';c.textAlign='center';c.fillText('22:14',380,19);c.globalAlpha=1}
+ if(op>.6){c.save();c.globalAlpha=(op-.6)/.4;c.textAlign='left';c.font='600 17px "Segoe UI",sans-serif';c.fillText('Agents',106,28);
+  [[A,'Rebuild the booking site',fin?'Finished':`Step ${pc*4} of 4: ${['Look around','Write the page','Connect it','Test it'][pc*4-1]}`,fin?'Done':Math.round((pc-.25)*100)+'%',fin?1:pc-.25,'#e0673f'],[B,'Antigravity','Waiting for your answer','Waiting',0,'#6f7ef0'],[C,'Mail helper','Not running','Ready',0,'#43bfa2']].forEach(([j,n,l,s,f,col],i)=>{const y=48+i*76;c.fillStyle=i===1?'#40371c':'#232527';rr(c,104,y,552,68,17);c.fill();j===A&&(j.part=Math.max(.06,f));j.draw(c,144,y+36,21,t,{noShadow:true});c.fillStyle='#fff';c.textAlign='left';c.font='600 15px "Segoe UI",sans-serif';c.fillText(n,182,y+19);c.fillStyle='#b9bcbe';c.font='400 13.5px "Segoe UI",sans-serif';c.fillText(l,182,y+38);c.textAlign='right';c.fillStyle=s==='Done'?'#4ade6e':'#fff';c.font='700 15px "Segoe UI",sans-serif';c.fillText(s,640,y+19);c.fillStyle='#3a3d3f';rr(c,182,y+53,458,4,2);c.fill();if(f>0){c.fillStyle=fin?'#4ade6e':col;rr(c,182,y+53,458*f,4,2);c.fill()}});c.restore()}
+ const b=ease((q-9.9)/.5)*(1-ease((q-14)/.4));if(b>.01){D.step(dt,t);const X=305-20+20*(1-b)-26*b;c.fillStyle='#0b0c0d';c.beginPath();c.arc(X,24,21*b,0,T);c.fill();c.strokeStyle='#4ade6e';c.lineWidth=2;c.beginPath();c.arc(X,24,18.5*b,0,T);c.stroke();D.draw(c,X,27,13*b,t,{noShadow:true})}
+ const s=q<6.6?'Working: the filling rises as steps get done.':q<9.2?'Finished: it fills to the top and jumps.':q<14?'The notch closes and the character waits in the ball until you look.':'';if($('say').textContent!==s&&s)$('say').textContent=s;
+}
+let t0=performance.now()/1000-(+location.hash.slice(1)||0),last=performance.now(),shk=0;function size(cv){const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return[w,h]}
+function frame(n){const dt=Math.min(.033,(n-last)/1000)||.016,t=n/1000;last=n;if(t>shk){shk=t+2.6;items.forEach(i=>i.shake&&i.j.poke(-.6,.4))}
+ for(const i of items){if(!i.on)continue;const[w,h]=size(i.cv),c=i.cv.getContext('2d');c.clearRect(0,0,w,h);i.j.step(dt,t);const R=w*i.scale;i.j.draw(c,w/2,h*.54,R,t,i.o&&i.o.only==='fill'?{only:'fill'}:i.o)}
+ {const[w]=size(sc),c=sc.getContext('2d');c.setTransform(w/760,0,0,w/760,0,0);c.clearRect(0,0,760,300);scene(c,t-t0,dt)}
+ if(!calm)requestAnimationFrame(frame)}
+if(calm)for(let n=0;n<120;n++)items.forEach(i=>i.j.step(.016,1));requestAnimationFrame(frame);
+}</script></body></html>
