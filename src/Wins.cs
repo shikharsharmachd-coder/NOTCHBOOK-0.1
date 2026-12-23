@@ -34,6 +34,8 @@ public static class Wins {
     }
     /// <summary>The front window that lies under a point of the screen, leaving out this app and see-through overlays.</summary>
     public static IntPtr At(int x, int y) { IntPtr f = IntPtr.Zero; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || (Ex(h) & (0x20 | 0x80)) != 0 || Cloaked(h) || !GetWindowRect(h, out var r) || x < r.L || x >= r.R || y < r.T || y >= r.B) return true; f = h; return false; }, IntPtr.Zero); return f; }
+    /// <summary>Whether an app's window reaches into a strip of the screen, in pixels. The desktop, this app and see-through overlays don't count.</summary>
+    public static bool Under(int l, int r, int y) { bool f = false; EnumWindows((h, _) => { if (!IsWindowVisible(h) || IsIconic(h) || (Ex(h) & (0x20 | 0x80 | 0x08000000)) != 0 || !GetWindowRect(h, out var q) || q.R <= l || q.L >= r || q.T > y || q.B <= y || Cloaked(h)) return true; GetWindowThreadProcessId(h, out var pid); if (pid == me || Title(h) == "" || Class(h) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow") return true; f = true; return false; }, IntPtr.Zero); return f; }
     /// <summary>Icon of a window's app.</summary>
     public static System.Windows.Media.ImageSource Icon(Win w) => (w.App != "" ? Shell.Thumb("shell:AppsFolder\\" + w.App, true) : null) ?? (w.Exe != "" ? Shell.Thumb(w.Exe, true) : null);
     static readonly Dictionary<string, string> names = new();

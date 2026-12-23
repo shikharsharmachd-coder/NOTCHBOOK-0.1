@@ -87,7 +87,8 @@ public class Panel : Window {
     /* ---------- pages ---------- */
     void General() {
         Toggle("Run at startup", "Start the notch when you sign in to Windows.", () => Program.AtStart, v => Program.AtStart = v);
-        Toggle("Slim strip under maximized windows", "The notch tucks up into a thin line so it never covers browser tabs. Rest the cursor on it to open it.", () => S.Slim, v => S.Slim = v);
+        Toggle("Tuck away over apps", "When an app or browser window is beneath it, the notch becomes a thin line and lets every click through to that window.", () => S.Slim, v => S.Slim = v);
+        Chips("Open it over an app", "Rest the cursor at the very top edge for a moment, or only with the shortcut, so it never opens by accident.", new[] { "Top edge", "Shortcut only" }, S.Edge, i => S.Edge = i);
         Chips("When the notch opens", "Last tab opens the page you were on. Music always opens the song.", new[] { "Last tab", "Music" }, S.OpenOn, i => S.OpenOn = i);
         Chips("How long the notch stays open", "Opened from the taskbar it waits 3, 7 or 14 seconds for you. When you leave it, it closes sooner.", new[] { "Short", "Normal", "Long" }, S.Stay, i => S.Stay = i);
         Head("Rules for one app"); var t = Para("Choose what the notch does while a certain app is in front.", PWd); Ui.At(c, t, 0, y); y += t.DesiredSize.Height + 12;
@@ -106,6 +107,7 @@ public class Panel : Window {
         void Now() { N.Look(); look?.Kick(); } string Pc(double v) => Math.Round(v * 100) + "%";
         Chips("Shape", "Notch hangs from the edge of the screen. Island floats just below it, round all over.", new[] { "Island", "Notch" }, S.Shape == 1 ? 0 : 1, i => { S.Shape = i == 0 ? 1 : 0; Now(); });
         if (S.Shape == 1) Slide("Distance from top", "The space between the top of the screen and the island.", 0, 60, 6, () => S.Top, v => { S.Top = Math.Round(v); N.Wake(); look.Kick(); }, v => Math.Round(v) + " px");
+        Chips("Place", "Where along the top of the screen the notch sits.", new[] { "Left", "Middle", "Right" }, S.Along == -1 ? 0 : S.Along == 0 ? 1 : S.Along == 1 ? 2 : -1, i => { S.Along = i - 1; Now(); }); Slide("Exact place", "Slide it to any spot.", -1, 1, 0, () => S.Along, v => { S.Along = Math.Round(v, 2); Now(); }, v => Math.Round((v + 1) * 50) + "%");
         Chips("When resting, show", "What the notch shows while nothing plays.", new[] { "Time", "Nothing" }, S.Rest, i => { S.Rest = i; Now(); });
         int sz = S.Scale == .85 ? 0 : S.Scale == 1 ? 1 : S.Scale == 1.2 ? 2 : -1; Chips("Size", "The notch, its pages and their text together.", new[] { "Small", "Regular", "Large" }, sz, i => { S.Scale = new[] { .85, 1, 1.2 }[i]; Now(); }); Slide("Exact size", "Fine-tune the size.", .75, 1.4, 1, () => S.Scale, v => { S.Scale = Math.Round(v, 2); Now(); }, Pc);
         Slide("Open size", "How big it grows when it opens. The resting notch stays the same.", .75, 1.25, 1, () => S.Open, v => { S.Open = Math.Round(v, 2); Now(); }, Pc);
@@ -119,6 +121,7 @@ public class Panel : Window {
         if (Extras.Rival() && !S.Task) Note("NotchPixel is running and may be showing its own taskbar. Turn that off in NotchPixel first, so you don't get two.", Ui.C("#f2c14e"));
         Toggle("Use the notch taskbar", "Takes the place of Windows' taskbar: Start, your pinned and open apps, the song, quick settings and the clock. Windows' taskbar comes back when you turn this off or quit the notch.", () => S.Task, v => { S.Task = v; Extras.Apply(); });
         Chips("Style", "Notch hangs from the edge of the screen. Island floats beside it.", new[] { "Notch", "Island" }, S.TaskStyle, i => { S.TaskStyle = i; Extras.Theme(); }); Chips("Position", "Along the bottom, or down one side.", new[] { "Bottom", "Left", "Right" }, S.TaskSide, i => { S.TaskSide = i; Extras.Theme(); });
+        int ts = S.TaskSize == 1 ? 0 : S.TaskSize == 1.2 ? 1 : S.TaskSize == 1.4 ? 2 : -1; Chips("Size", "The bar, its icons and its text together.", new[] { "Small", "Regular", "Large" }, ts, i => { S.TaskSize = new[] { 1, 1.2, 1.4 }[i]; Extras.Theme(); }); Slide("Exact size", "Fine-tune the size.", .85, 1.6, 1.2, () => S.TaskSize, v => { S.TaskSize = Math.Round(v, 2); Extras.Theme(); }, v => Math.Round(v * 100) + "%");
         Note("Right-click an app to pin or close it. The small arrow opens the apps that run in the background: click or right-click them as usual. The taskbar slides away under maximized windows: push the cursor against the edge to bring it back.");
     }
     void Tabs1() {

@@ -65,7 +65,7 @@ public partial class Notch : Window {
         if (Far(c) < Far(lastC) - 1.5) wait = Math.Max(wait, gone + .6); lastC = c; if (clicked && tab?.Asking != true && !Application.Current.Windows.OfType<Window>().Any(w => w != this && w.IsMouseOver)) wait = Math.Min(wait, gone + .2); if (gone > wait) Fold();
     }
     static void Fade(UIElement e, double v, double ms = 140) => e.BeginAnimation(OpacityProperty, new DoubleAnimation(v, TimeSpan.FromMilliseconds(ms)));
-    void Place() { double k = Math.Max(1, Cfg.I.Scale * Math.Max(1, Cfg.I.Open)); Width = WW * k; Height = WH * k; Left = (SystemParameters.PrimaryScreenWidth - Width) / 2; Top = 0; }
+    void Place() { double k = Math.Max(1, Cfg.I.Scale * Math.Max(1, Cfg.I.Open)); Width = WW * k; Height = WH * k; double sw = SystemParameters.PrimaryScreenWidth, room = Math.Max(0, sw / 2 - PW / 2 * k - 8); Left = (sw - Width) / 2 + Cfg.I.Along * room; Top = 0; }
     /// <summary>Takes over every look setting at once.</summary>
     public void Look() { Ui.SetFont(Cfg.I.Font); clock.FontFamily = dropText.FontFamily = Ui.Font; Place(); Theme(); Size(); Rebuild(); Wake(); }
     IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done) { if (m == 0x312) { done = Hot.Fire((int)w); return IntPtr.Zero; } if (m == 0x31D) Dispatcher.BeginInvoke(new Action(Clips.Capture), DispatcherPriority.Background); else if (m == 0x20E && open && !alert) { usedAt = DateTime.Now; Turn(-(short)((long)w >> 16), true, Cursor2().Y - Gap < 44); done = true; } return IntPtr.Zero; }
@@ -77,9 +77,11 @@ public partial class Notch : Window {
         var s = Surfaces[Cfg.I.Surface]; Ui.BG = Ui.C(s.Bg); Ui.AC = Cfg.I.Surface < 2 && Media.Has && Media.Art != null ? Media.Accent : Ui.C(s.Ac); body.Fill = dropShape.Fill = Ui.B(Ui.BG); dot.Fill = Ui.B(Ui.AC); badgeIn.Background = Ui.B(Ui.AC); vis.Kind = Cfg.I.Vis; vis.InvalidateVisual(); Det.Target = Cfg.I.Shape;
         art.Fill = Media.Art != null ? new ImageBrush(Media.Art) { Stretch = Stretch.UniformToFill } : Ui.Grad(Ui.Mix(Ui.AC, Ui.BG, .45), Ui.Mix(Ui.AC, Ui.BG, .8), 60); wash.Fill = Media.Wash != null ? new ImageBrush(Media.Wash) { Stretch = Stretch.Fill } : Ui.Grad(Ui.Mix(Ui.AC, Ui.BG, .55), Ui.BG, 20); Wake();
     }
+    /// <summary>Hidden, or tucked away over an app: nothing may cover what is beneath, and no click may be caught.</summary>
+    bool Tucked => calm == 1 && !open && !alert; bool Gone => hidden || Tucked; bool spent; Point downAt;
     public void Size() {
         double w, h; if (hidden) { w = 120; h = -16; } else if (alert) { w = 430; h = 92; } else if (open) { w = PW; h = tab.Height; } else if (calm == 1) { w = 112; h = 5; } else if (calm == 3) { w = Media.Has ? 330 : 250; h = 32; } else { w = Media.Has ? 250 : Cfg.I.Rest == 1 ? 110 : 124; h = Media.Has ? 38 : 32; } Thin.Target = calm == 1 && !open && !alert ? 1 : 0;
-        bool grow = open || alert; foreach (var s in new[] { W, H }) { s.W = grow ? 14 : 18; s.Z = grow ? .76 : .88; } W.Target = w; H.Target = h; Op.Target = open && !alert ? 1 : 0; Mus.Target = open && !alert && name == "music" ? 1 : 0; Hue.Target = !open && !alert && Media.Has ? 1 : 0; Drp.Target = TimerOn && !hidden ? 1 : 0; foreach (var b in balls) if (hidden) { if (b.S.Target > 0) { b.S.Target = 0; b.C.Tag = 1; } } else if (b.C.Tag != null) { b.C.Tag = null; b.S.Target = 1; } Wake();
+        bool grow = open || alert; foreach (var s in new[] { W, H }) { s.W = grow ? 14 : 18; s.Z = grow ? .76 : .88; } W.Target = w; H.Target = h; Op.Target = open && !alert ? 1 : 0; Mus.Target = open && !alert && name == "music" ? 1 : 0; Hue.Target = !open && !alert && Media.Has ? 1 : 0; Drp.Target = TimerOn && !Gone ? 1 : 0; foreach (var b in balls) if (Gone) { if (b.S.Target > 0) { b.S.Target = 0; b.C.Tag = 1; } } else if (b.C.Tag != null) { b.C.Tag = null; b.S.Target = 1; } Wake();
     }
     public void Open(string n, bool instant = false) {
         if (n == "settings") { Panel.Open(); return; } if (alert) EndAlert(false); if (open && name == n) return; int from = open ? Array.IndexOf(Ord, name) : -1, to = Array.IndexOf(Ord, n), dir = from < 0 ? 0 : Math.Sign(to - from); var was = tab; was?.Leave(); if (typing) Typing(false);
@@ -118,17 +120,17 @@ public partial class Notch : Window {
     static Jelly Made(Agent a) { var (l, c) = Looks.For(a); return new(l, c, 30, Doing.Done, true); }
     void Ball(Agent a) {
         if (open && name == "agents") return; var b = balls.FirstOrDefault(x => x.Kind == a.Kind); if (b == null) { b = new Drop1 { Kind = a.Kind, Logo = Made(a) }; b.C.Children.Add(b.Shape); b.C.Children.Add(b.Ring); b.C.Children.Add(b.Logo); balls.Add(b); left.Children.Insert(0, b.C); } else { b.S.Vel += 5; b.Logo.Poke(); }
-        b.C.ToolTip = a.Own != null ? a.Name + " finished" : a.Kind + " finished: " + a.Name; b.S.Target = hidden ? 0 : 1; Wake();
+        b.C.ToolTip = a.Own != null ? a.Name + " finished" : a.Kind + " finished: " + a.Name; b.S.Target = Gone ? 0 : 1; b.C.Tag = Gone ? 1 : null; Wake();
     }
     /// <summary>Takes the balls away once the Agents tab has been looked at.</summary>
-    public void Seen() { foreach (var b in balls) b.S.Target = 0; Wake(); }
+    public void Seen() { foreach (var b in balls) { b.S.Target = 0; b.C.Tag = null; } Wake(); }
     double BallX(int i, double q, double op) => W.V / 2 - 20 + q * 51 + i * Ui.L(38, 14, op);
     static GeometryGroup Blob(double w, double dx, double r, double dy, int side) {
         double gx = dx - r - w / 2, nk = Math.Clamp(1 - (gx - 1) / 11, 0, 1); var gr = new GeometryGroup { FillRule = FillRule.Nonzero }; gr.Children.Add(new EllipseGeometry(new(CX + side * dx, dy), r, r)); if (nk <= 0 || gx <= -20) return gr;
         double hh = 12 * nk, th = .9 * nk + .15, X = w / 2 - 2, tx = dx - r * Math.Cos(th), ty = r * Math.Sin(th), m = (X + tx) / 2, w2 = hh * .55 * nk; Point P(double x, double y) => new(CX + side * x, y); var sg = new StreamGeometry(); using (var c = sg.Open()) { c.BeginFigure(P(X, dy - hh), true, true); c.QuadraticBezierTo(P(m, dy - w2), P(tx, dy - ty), true, false); c.LineTo(P(tx, dy + ty), true, false); c.QuadraticBezierTo(P(m, dy + w2), P(X, dy + hh), true, false); } gr.Children.Add(sg); return gr;
     }
     void PaintBalls(double w, double op, double gap) {
-        for (int i = balls.Count - 1; i >= 0; i--) if (balls[i].S.Target == 0 && balls[i].S.V < .02 && !hidden) { left.Children.Remove(balls[i].C); balls.RemoveAt(i); }
+        for (int i = balls.Count - 1; i >= 0; i--) if (balls[i].S.Target == 0 && balls[i].S.V < .02 && balls[i].C.Tag == null) { left.Children.Remove(balls[i].C); balls.RemoveAt(i); }
         for (int i = 0; i < balls.Count; i++) { var b = balls[i]; double q = b.S.V; b.C.Visibility = q < .02 ? Visibility.Collapsed : Visibility.Visible; if (q < .02) continue; double r = 17 * Math.Clamp(q * 1.5, 0, 1), dx = BallX(i, q, op), dy = 19 + gap, k = Math.Clamp((q - .6) / .3, 0, 1); b.Shape.Fill = body.Fill; b.Shape.Data = i == 0 ? Blob(w, dx, r, dy, -1) : new EllipseGeometry(new(CX - dx, dy), r, r); b.Ring.Data = new EllipseGeometry(new(CX - dx, dy), Math.Max(0, r - 2.6), Math.Max(0, r - 2.6)); b.Ring.Opacity = b.Logo.Opacity = k; Canvas.SetLeft(b.Logo, CX - dx - 15); Canvas.SetTop(b.Logo, dy - 15); }
     }
 
@@ -160,7 +162,8 @@ public partial class Notch : Window {
     /// <summary>Decides how much of the notch to show, from the window in front and the rule for its app.</summary>
     void Judge() {
         bool fs, max; string exe; if (FakeFront is int f) { fs = f == 2; max = f == 1; exe = FakeExe; } else if (Cfg.TestDir != null) return; else { fs = Native.FullScreenApp(); var h = Wins.At((int)SystemParameters.PrimaryScreenWidth * 7 / 8, 30); max = h != IntPtr.Zero && Wins.IsZoomed(h); exe = ""; if (Cfg.I.Rules.Count > 0) { Wins.GetWindowThreadProcessId(fs ? Native.GetForegroundWindow() : h, out var pid); exe = Wins.Exe(pid); } }
-        Covered = fs || max; int c = fs ? Cfg.I.Full switch { 0 => 2, 1 => 1, 2 => 0, _ => 3 } : max && Cfg.I.Slim ? 1 : 0; var r = exe == "" ? null : Cfg.I.Rules.FirstOrDefault(x => string.Equals(x.Exe, exe, StringComparison.OrdinalIgnoreCase)); if (r != null) c = r.Do switch { 0 => 2, 1 => 1, _ => 0 };
+        Covered = fs || max; bool over = max; if (FakeFront == null && !fs && !max && Cfg.I.Slim) { double m = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M11 ?? 1, mid = Left + Width / 2, hw = 130 * Cfg.I.Scale; over = Wins.Under((int)((mid - hw) * m), (int)((mid + hw) * m), (int)(24 * Cfg.I.Scale * m)); }
+        int c = fs ? Cfg.I.Full switch { 0 => 2, 1 => 1, 2 => 0, _ => 3 } : over && Cfg.I.Slim ? 1 : 0; var r = exe == "" ? null : Cfg.I.Rules.FirstOrDefault(x => string.Equals(x.Exe, exe, StringComparison.OrdinalIgnoreCase)); if (r != null) c = r.Do switch { 0 => 2, 1 => 1, _ => 0 };
         if (c == calm) return; calm = c; bool was = hidden; hidden = c == 2; if (hidden && open) Fold(); due[0] = due[1] = 0; Size(); if (was && !hidden) Native.SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x13);
     }
     void Poll(object s, EventArgs e) {
@@ -168,11 +171,13 @@ public partial class Notch : Window {
         if (Due(0, 1)) { Media.Poll(); if (!Testing) Words.Follow(Media); clock.Text = calm == 3 ? "CPU " + Vital.Cpu + "%   " + (Vital.Gpu >= 0 ? "GPU " + Vital.Gpu + "%   " : "") + "RAM " + Vital.Ram + "%" : Cfg.I.Rest == 1 ? "" : DateTime.Now.ToShortTimeString(); if (Due(1, 3) && !hidden) { Native.SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x13); if (open && name == "notif") Notes.Poll(); } }
         if (!Testing && Due(2, .4)) { Judge(); if (calm == 3 && Due(3, .9) && !Vital.Busy) { Vital.Busy = true; Task.Run(() => { try { Vital.Read(); } finally { Vital.Busy = false; } }); } }
         if (!Testing && Due(4, open && name == "agents" ? .9 : 3)) _ = Agents.Poll(); TimerTick(); bool want = Media.Playing && !hidden && Quiet < 2; if (want != ear.Running) { if (want) ear.Start(); else ear.Stop(); } if (vis.Visibility == Visibility.Visible) { bool ch = false; for (int i = 0; i < 5; i++) { double v = want ? ear.Bands[i] : 0; if (Math.Abs(v - vis.B[i]) > .02) { vis.B[i] = v; ch = true; } } if (ch && Quiet == 0) vis.InvalidateVisual(); }
-        if (Testing) return; WatchKeys(now); bool down = Fake != null ? FakeDown : (Native.GetAsyncKeyState(1) & 0x8000) != 0, inside = Inside(open ? 6 : 1); bool clicked = down && !wasDown && !inside; if (down && !wasDown) downOutside = !inside; wasDown = down;
-        bool near = down && downOutside && !hidden && Math.Abs(c.X - CX) < 230 && c.Y < 210; if (near != dragging) { dragging = near; zone.Visibility = near ? Visibility.Visible : Visibility.Collapsed; if (!near) { Bul.Target = 0; Wake(); } }
-        bool onDrop = c.Y < 40 + Gap && (TimerOn && Math.Abs(c.X - (CX + W.V / 2 + 31)) < 20 || balls.Where((b, i) => b.S.Target > 0 && Math.Abs(c.X - (CX - BallX(i, 1, Op.V))) < 20).Any()); Native.Ex(hwnd, Native.Transparent, !(inside || near || onDrop || (Pin > 0 && !outDrag) || Mouse.Captured != null) || hidden);
+        if (Testing) return; WatchKeys(now); bool down = Fake != null ? FakeDown : (Native.GetAsyncKeyState(1) & 0x8000) != 0, inside = Inside(open ? 6 : 1); bool clicked = down && !wasDown && !inside; if (down && !wasDown) { downOutside = !inside || Tucked; downAt = c; } wasDown = down;
+        bool near = down && downOutside && !hidden && Math.Abs(c.X - CX) < 230 && c.Y < 210 && (!Tucked || (c - downAt).Length > 40); if (near != dragging) { dragging = near; zone.Visibility = near ? Visibility.Visible : Visibility.Collapsed; if (!near) { Bul.Target = 0; Wake(); } }
+        bool onDrop = c.Y < 40 + Gap && (TimerOn && !Gone && Math.Abs(c.X - (CX + W.V / 2 + 31)) < 20 || balls.Where((b, i) => b.S.Target > 0 && Math.Abs(c.X - (CX - BallX(i, 1, Op.V))) < 20).Any()); Native.Ex(hwnd, Native.Transparent, !(inside && !Tucked || near || onDrop || (Pin > 0 && !outDrag) || Mouse.Captured != null) || hidden);
         if (alert) { if (inside) alertEnd = now.AddSeconds(4) > alertEnd ? now.AddSeconds(4) : alertEnd; if (now > alertEnd) EndAlert(true); return; }
-        if (!open) { if (inside && !down && !hidden) { if (hoverAt == DateTime.MaxValue) hoverAt = now.AddMilliseconds(slow ? 100 : 180); else if (now > hoverAt) Open(First); } else hoverAt = DateTime.MaxValue; }
+        if (Tucked) { // Clicks go to the app below. Only resting at the very edge, without having clicked there, opens it.
+            bool edge0 = Cfg.I.Edge == 0 && !hidden && c.Y <= 2 && c.Y >= -1 && Math.Abs(c.X - CX) <= W.V / 2 + 1; if (!edge0) { spent = false; hoverAt = DateTime.MaxValue; } else if (down || spent) { spent = true; hoverAt = DateTime.MaxValue; } else if (hoverAt == DateTime.MaxValue) hoverAt = now.AddMilliseconds(600); else if (now > hoverAt) Open(First); }
+        else if (!open) { if (inside && !down && !hidden) { if (hoverAt == DateTime.MaxValue) hoverAt = now.AddMilliseconds(slow ? 100 : 180); else if (now > hoverAt) Open(First); } else hoverAt = DateTime.MaxValue; }
         else { Linger(now, c, inside, clicked); if (typing && !IsActive) Typing(false); }
         if (open && tab != null && !frames) { tab.Tick(clockT += went); if (tab.Fast) Wake(); }
     }
