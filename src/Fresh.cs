@@ -10,6 +10,7 @@ public static class Fresh {
     public static void End() { tm?.Stop(); tm = null; }
     static async Task Turn() {
         if (!S.AltTold && N.CanSay && !Study.On && !Native.FullScreenApp()) { S.AltTold = true; Cfg.Save(); if (!S.Alt) { N.Alert("stack", Ui.AC, "New Alt+Tab", "See all your windows", "Turn on", () => { S.Alt = true; Cfg.Save(); Extras.Apply(); Switcher.Demo(); }, "Later", null, 20); return; } }
+        if (!S.GlassTold && N.CanSay && !Study.On && !Native.FullScreenApp()) { S.GlassTold = true; Cfg.Save(); if (S.Surface != Notch.GlassAt && Frost.Can) { N.Alert("palette", Ui.AC, "New look: Glass", "Blurs what is behind it", "Try it", () => { S.Surface = Notch.GlassAt; Cfg.Save(); N.Look(); Extras.Theme(); }, "Later", null, 20); return; } }
         if (!S.Updates || busy) return; if (next == null && Math.Abs((DateTime.UtcNow - S.UpdateAt).TotalHours) >= 24) { S.UpdateAt = DateTime.UtcNow; Cfg.Save(); await Look(); }
         /* never in the middle of studying, a game or something else that is being said */ if (next != null && (!asked || DateTime.UtcNow > askAt) && N.CanSay && !Study.On && !Native.FullScreenApp()) Offer();
     }

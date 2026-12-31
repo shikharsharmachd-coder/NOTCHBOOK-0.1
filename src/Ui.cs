@@ -18,7 +18,11 @@ public static class Ui {
     public static void SetFont(string n) { bool own = n == null || n == "Segoe" || !Fonts.Contains(n); Font = new(own ? "Segoe UI Variable Text, Segoe UI" : n + ", Segoe UI"); Big = new(own ? "Segoe UI Variable Display, Segoe UI" : n + ", Segoe UI"); }
     public static double L(double a, double b, double t) => a + (b - a) * t;
     public static T At<T>(Canvas c, T e, double x, double y) where T : UIElement { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); c.Children.Add(e); return e; }
-    public static TextBlock Txt(Canvas c, string s, double x, double y, double size, int w = 400, double a = 1, string al = "left", double width = 0, Color? col = null) {
+    /// <summary>True while the processor draws the notch. That takes far less memory, but a blur that is worked out again for every frame is too slow for it.</summary>
+    public static bool Light;
+    /// <summary>Quiet words are a little less quiet on glass, where the ground is not always dark.</summary>
+    public static bool Soft; public static double Say(double a) => Soft && a > .3 && a < .86 ? a + .14 : a;
+    public static TextBlock Txt(Canvas c, string s, double x, double y, double size, int w = 400, double a = 1, string al = "left", double width = 0, Color? col = null) { a = Say(a);
         double bw = width > 0 ? width : al == "left" ? 0 : 300;
         var t = new TextBlock { Text = s, FontSize = size, FontFamily = size >= 20 ? Big : Font, FontWeight = FontWeight.FromOpenTypeWeight(w), Foreground = B(col ?? FG, a), LineHeight = size * 1.4, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, IsHitTestVisible = false, TextTrimming = TextTrimming.CharacterEllipsis, TextAlignment = al == "right" ? TextAlignment.Right : al == "center" ? TextAlignment.Center : TextAlignment.Left };
         if (bw > 0) t.Width = bw; return At(c, t, al == "right" ? x - bw : al == "center" ? x - bw / 2 : x, y - size * .7);
@@ -66,6 +70,17 @@ public class Card : Border {
     static readonly Brush Edge = Ui.Grad(Ui.A(Colors.White, .2), Ui.A(Colors.White, .035)); static readonly Pen EdgePen = MakePen(); static Pen MakePen() { var p = new Pen(Edge, 1); p.Freeze(); return p; }
     protected override void OnRender(DrawingContext d) { base.OnRender(d); var R = new Rect(.5, .5, Math.Max(0, Width - 1), Math.Max(0, Height - 1)); if (glow > 0) { var g = new RadialGradientBrush(Ui.A(Colors.White, flat ? .1 : .13), Ui.A(Colors.White, 0)) { MappingMode = BrushMappingMode.Absolute, Center = m, GradientOrigin = m, RadiusX = 150, RadiusY = 150 }; d.DrawRoundedRectangle(g, null, new Rect(0, 0, Width, Height), r, r); } if (!flat) d.DrawRoundedRectangle(null, EdgePen, R, r, r); }
 }
+/// <summary>Who draws. The graphics card costs over a hundred megabytes from the moment it is first used until the app ends, so the processor draws everything small. Only what fills the whole screen, Alt+Tab and the video wallpaper, asks for the card, and gives it back.</summary>
+public static class Card3D {
+    static int need; public static bool InUse => need > 0;
+    /// <summary>Once, before the first window.</summary>
+    public static void Choose() { Ui.Light = Cfg.I.Cpu; RenderOptions.ProcessRenderMode = Ui.Light ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default; }
+    /// <summary>From now until the window closes it is drawn by the graphics card. Call it before the window is on the screen; all others stay as they are.</summary>
+    public static void Lend(Window w) {
+        if (!Ui.Light) return; foreach (Window o in Application.Current.Windows) if (o != w && PresentationSource.FromVisual(o) is System.Windows.Interop.HwndSource { CompositionTarget: { } t }) t.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        need++; RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.Default; w.Closed += (_, _) => { /* at once: given back later, Windows keeps the memory */ if (--need == 0) { RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly; Tidy.Soon(); } };
+    }
+}
 public class Draw : FrameworkElement { readonly Action<DrawingContext> f; public Draw(double w, double h, Action<DrawingContext> a) { Width = w; Height = h; f = a; IsHitTestVisible = false; } protected override void OnRender(DrawingContext d) => f(d); }
 /// <summary>The song position in one of six styles. Drag it to seek.</summary>
 public class Progress : FrameworkElement {
@@ -79,7 +94,7 @@ public class Progress : FrameworkElement {
         void Track(double a) { if (a < w) d.DrawRoundedRectangle(off, null, new Rect(a, y - 2, w - a, 4), 2, 2); }
         Pen P(double t, double a) => new(Ui.B(ac, a), t) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         switch (Kind) {
-            case 0: Track(x + 9); if (x > 6) { var g = new StreamGeometry(); using (var c = g.Open()) { for (double q = 0; q <= x - 3; q += 2) { double e = Math.Clamp((x - 3 - q) / 14, 0, 1); var p = new Point(q, y + 5 * e * Math.Sin(q / 4.9 - T * 3)); if (q == 0) c.BeginFigure(p, false, false); else c.LineTo(p, true, true); } } g.Freeze(); d.DrawGeometry(null, P(12, .08), g); d.DrawGeometry(null, P(7.5, .14), g); d.DrawGeometry(null, P(3.6, 1), g); }
+            case 0: Track(x + 9); if (x > 6) { var g = new StreamGeometry(); using (var c = g.Open()) { for (double q = 0; q <= x - 3; q += Ui.Light ? 3 : 2) { double e = Math.Clamp((x - 3 - q) / 14, 0, 1); var p = new Point(q, y + 5 * e * Math.Sin(q / 4.9 - T * 3)); if (q == 0) c.BeginFigure(p, false, false); else c.LineTo(p, true, true); } } g.Freeze(); if (Ui.Light) d.DrawGeometry(null, P(8.5, .18), g); else { d.DrawGeometry(null, P(12, .08), g); d.DrawGeometry(null, P(7.5, .14), g); } d.DrawGeometry(null, P(3.6, 1), g); }
                 if (big > .02) d.DrawEllipse(Ui.B(Ui.WH, .25 * big), null, new Point(x, y), 16, 16); d.DrawRoundedRectangle(Ui.B(Ui.WH), null, new Rect(x - 2.5, y - 9, 5, 18), 2.5, 2.5); break;
             case 1: for (int i = 0; i * 8 < w - 4; i++) { bool o = i * 8 < x; int h = o ? 1 + (int)Math.Round(1.4 * Math.Abs(Math.Sin(i * .9 + T * 3))) : 1; for (int j = 0; j < h; j++) d.DrawRectangle(o ? on : off, null, new Rect(i * 8, y + 4 - j * 6.5, 5, 5)); } break;
             case 2: Track(x + 9); { double a = Math.Max(0, x - 190); var g = new StreamGeometry(); using (var c = g.Open()) { c.BeginFigure(new Point(a, y), true, true); c.LineTo(new Point(x, y - 5.5), true, false); c.LineTo(new Point(x, y + 5.5), true, false); } d.DrawGeometry(new LinearGradientBrush(Ui.A(ac, 0), ac, 0), null, g); for (int i = 0; i < 7; i++) { double u = (T * .6 + i * .37) % 1, px = x - 14 - u * 130; if (px > 0) d.DrawEllipse(Ui.B(ac, .8 * (1 - u)), null, new Point(px, y + Math.Sin(i * 2.6) * 9 * u), 1.6, 1.6); } d.DrawEllipse(Ui.B(ac, .25), null, new Point(x, y), 10, 10); d.DrawEllipse(Ui.B(Ui.WH), null, new Point(x, y), 5.5, 5.5); } break;
