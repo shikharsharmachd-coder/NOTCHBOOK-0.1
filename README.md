@@ -8,6 +8,8 @@ At rest it stays out of the way:
 
 ![The notch at rest](docs/images/rest.png)
 
+Over a browser or any other app it becomes a thin line, and every click goes to your tabs. To open it there, move the cursor to the top edge and keep pushing the mouse up. You can change this in **Settings > General**.
+
 Made by [Shikhar Sharma](https://github.com/shikharsharmachd-coder) and [Saatwik Sharma](https://github.com/saatwiksharma07). This version is developed by Shikhar, and adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
 
 ## Get it
@@ -109,7 +111,7 @@ All of these are optional and live in Settings:
 
 ## Make it yours
 
-Notch or floating island, several colours, different progress bars and visualizers, fonts, sizes and motion.
+Notch or floating island, real glass that blurs what is behind it, several colours, different progress bars and visualizers, fonts, sizes and motion.
 
 ![Appearance settings](docs/images/settings-appearance.png)
 
@@ -168,15 +170,15 @@ To show more, have the agent keep a file called `notch.json` in its folder:
 
 ## How light is it?
 
-Measured on an Intel Core i7-14650HX. Processor use is a share of **one** core.
+Measured with the notch taskbar on, on an Intel Core 7 240H. Processor use is a share of **one** core.
 
 | | Processor | Its own memory |
 |---|---|---|
-| Resting | about 2% | about 50 MB |
-| Resting, with music | about 4% | about 53 MB |
-| Music page open | about 17% | about 62 MB |
+| Resting | about 1% | about 35 MB |
+| Resting, with music | about 3% | about 40 MB |
+| Music page open | 3 to 8% | about 50 MB |
 
-Task Manager may show a different memory figure, because some of it is Windows code shared with other apps.
+The processor draws the notch, because the graphics card alone would take another hundred megabytes. Alt+Tab and the video wallpaper fill the whole screen, so they borrow the card: memory goes up while they are open and comes back a few seconds later. You can let the card draw everything in **Settings > General > Use less memory**.
 
 ## Privacy
 
@@ -227,6 +229,7 @@ That makes `build\NOTCHBOOK-Setup.exe`. To try the app without installing it, ru
 | `Phone.cs`, `Deck.cs` | Sending files to a phone, and the phone remote |
 | `Bar.cs`, `Start.cs`, `Sprout.cs`, `Icons.cs` | The taskbar, Start menu and background app icons |
 | `Switcher.cs`, `Wall.cs`, `Wins.cs`, `Extras.cs` | Alt+Tab, wallpaper and window handling |
+| `Frost.cs`, `Push.cs` | The glass look, and pushing against the top edge to open |
 | `Live.cs` | The app's own checks |
 
 </details>
