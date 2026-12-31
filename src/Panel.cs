@@ -88,8 +88,8 @@ public class Panel : Window {
     void General() {
         Toggle("Run at startup", "Start the notch when you sign in to Windows.", () => Program.AtStart, v => Program.AtStart = v);
         Toggle("Tuck away over apps", "When an app or browser window is beneath it, the notch becomes a thin line and lets every click through to that window.", () => S.Slim, v => S.Slim = v);
-        int[] ways = { 2, 0, 1 }; Chips("Open it over an app", "Push up: move the cursor to the top edge and keep pushing the mouse upward. Resting or clicking there stays with your browser tabs. Rest: opens after a moment at the edge.", new[] { "Push up", "Rest", "Shortcut only" }, Array.IndexOf(ways, S.Edge), i => S.Edge = ways[i]);
-        if (S.Edge == 2) Chips("How hard to push", "If it still opens when you don't want it, choose Firm.", new[] { "Light", "Normal", "Firm" }, S.Hold, i => S.Hold = i);
+        int[] ways = { 2, 0, 1 }; Chips("Open it over an app", "Push or wait: push the mouse up against the top edge, or rest there for a second. Clicks and quick visits stay with your browser tabs. Quick rest opens much sooner.", new[] { "Push or wait", "Quick rest", "Shortcut only" }, Array.IndexOf(ways, S.Edge), i => S.Edge = ways[i]);
+        if (S.Edge == 2) Chips("How easily it opens", "If it opens when you don't want it, choose Firm.", new[] { "Easy", "Normal", "Firm" }, S.Hold, i => S.Hold = i);
         if (S.Edge == 0) Chips("How long to rest there", "The thin line grows as soon as the notch notices you. Quick opens almost at once.", new[] { "Quick", "Normal", "Slow" }, S.Hold, i => S.Hold = i);
         Chips("When the notch opens", "Last tab opens the page you were on. Music always opens the song.", new[] { "Last tab", "Music" }, S.OpenOn, i => S.OpenOn = i);
         Chips("How long the notch stays open", "Opened from the taskbar it waits 3, 7 or 14 seconds for you. When you leave it, it closes sooner.", new[] { "Short", "Normal", "Long" }, S.Stay, i => S.Stay = i);

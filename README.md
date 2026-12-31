@@ -8,7 +8,7 @@ At rest it stays out of the way:
 
 ![The notch at rest](docs/images/rest.png)
 
-Over a browser or any other app it becomes a thin line, and every click goes to your tabs. To open it there, move the cursor to the top edge and keep pushing the mouse up. You can change this in **Settings > General**.
+Over a browser or any other app it becomes a thin line, and every click goes to your tabs. To open it there, push the mouse up against the top edge, or rest at the edge for a second. You can change this in **Settings > General**.
 
 Made by [Shikhar Sharma](https://github.com/shikharsharmachd-coder) and [Saatwik Sharma](https://github.com/saatwiksharma07). This version is developed by Shikhar, and adds study sessions, a LeetCode page, widgets outside the notch, a larger taskbar with a size setting, and a notch that stays out of the way of browser tabs.
 

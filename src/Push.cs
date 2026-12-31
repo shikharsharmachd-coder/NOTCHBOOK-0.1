@@ -1,21 +1,23 @@
 using System; using System.Runtime.InteropServices;
 namespace NOTCHBOOK;
-/// <summary>Tells a push against the top edge of the screen from a cursor that only came to rest there. Browser tabs live at that edge, so resting or clicking there must never count; going on upward when the cursor can go no further does.</summary>
+/// <summary>Tells a push against the top edge of the screen from a cursor that only came to rest there. Browser tabs live at that edge, so passing by or clicking there must never count; going on upward when the cursor can go no further does.</summary>
 public sealed class Push {
     DateTime came = DateTime.MaxValue, last; double sum; bool ready;
     /// <summary>How far the mouse has to be pushed, in its own steps.</summary>
-    public double Need = 180;
+    public double Need = 120;
     /// <summary>From 0 to 1: how much of the push is done.</summary>
     public double Part => Math.Clamp(sum / Need, 0, 1); public bool Full => sum >= Need;
     /// <summary>How long the cursor has been at the edge, in seconds.</summary>
     public double Rest(DateTime now) => came == DateTime.MaxValue ? 0 : (now - came).TotalSeconds;
+    /// <summary>Whether a push has begun and still goes on. It began at the notch, so it counts wherever along the edge the hand carries the cursor.</summary>
+    public bool Going(DateTime now) => ready && sum > 0 && (now - last).TotalSeconds < .3;
     public void Come(DateTime now) { if (came != DateTime.MaxValue) return; came = last = now; sum = 0; ready = false; }
     public void Leave() { came = DateTime.MaxValue; sum = 0; ready = false; }
     /// <summary>One report from the mouse while the cursor is at the edge. Up is negative.</summary>
     public void Move(DateTime now, int dx, int dy) {
         if (came == DateTime.MaxValue) return; double still = (now - last).TotalSeconds, here = Rest(now);
         /* a hurried flick to a tab goes on for a moment after the cursor has stopped at the edge: that is over once the hand has paused, or after half a second */ if (!ready) { if (here > .12 && still > .06 || here > .5) ready = true; else { if (dy < -1) last = now; return; } }
-        if (still > .4) sum = 0; if (dy < 0 && -dy >= Math.Abs(dx)) { sum -= dy; last = now; } else if (dy > 1) sum = 0; else sum = Math.Max(0, sum - Math.Abs(dx)); /* going along the tabs is not a push */
+        /* a hand never pushes straight up: it drifts to a side and slips back a little. Only going mostly sideways, along the tabs, takes away from the push */ if (still > .5) sum = 0; if (dy < 0) { sum = Math.Max(0, sum - dy - Math.Max(0, Math.Abs(dx) + 2 * dy)); last = now; } else sum = Math.Max(0, sum - 1.5 * dy - .5 * Math.Abs(dx));
     }
 
     /* ---------- the mouse itself: Windows stops the cursor at the edge, but still tells how the mouse moves ---------- */
