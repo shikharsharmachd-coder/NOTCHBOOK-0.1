@@ -105,13 +105,13 @@ All of these are optional and live in Settings:
 
 - **Widgets** outside the notch: LeetCode and GitHub calendars, study timer, clock, to-dos, exams, music and weather. Drag them out of the notch onto the wallpaper or over any app.
 - **Taskbar** in the same style as the notch, at the bottom or on either side, with its own Start menu. Windows' own taskbar comes back when you quit. Rest the cursor on an open app to see its windows.
-- **Alt+Tab** that grows a root from a character in the middle to every window, sized to fit however many are open. The chosen one glows. Pick from 40 characters or use your own picture or GIF. A ring, a fan and a flip stack are there too.
+- **Alt+Tab** as you know it, with every window live, minimised ones too. The one you are on grows a little and glows in the colour of its app. It opens in a blink, in games too. Or let a root grow from a character in the middle to every window, with 40 characters or your own picture or GIF. A ring and a flip stack are there as well.
 - **Live wallpaper** from a video, or from Wallpaper Engine if you have it.
 - **Gaming** settings for what the notch does during full-screen games and videos.
 
 ## Make it yours
 
-Notch or floating island, real glass that blurs what is behind it, several colours, different progress bars and visualizers, fonts, sizes and motion.
+Notch or floating island, eight colours, and a slider from solid to completely clear: everything is real glass that blurs what is behind it. Also different progress bars and visualizers, fonts, sizes and motion.
 
 ![Appearance settings](docs/images/settings-appearance.png)
 
@@ -190,6 +190,8 @@ There is no account and no tracking. Settings stay on your PC, in `%APPDATA%\NOT
 - **GitHub:** the user name you type goes to [GitHub](https://github.com), only after you add it.
 - **Weather:** the city you set goes to [Open-Meteo](https://open-meteo.com).
 
+To keep words readable, the glass looks every few seconds at how bright the screen is around it. Only that one number is used, and nothing is kept.
+
 The phone features work over your own Wi-Fi. Agent progress is read from files and programs on your PC.
 
 ## Build it yourself
@@ -228,8 +230,8 @@ That makes `build\NOTCHBOOK-Setup.exe`. To try the app without installing it, ru
 | `Wifi.cs`, `Blue.cs` | Wi-Fi and Bluetooth |
 | `Phone.cs`, `Deck.cs` | Sending files to a phone, and the phone remote |
 | `Bar.cs`, `Start.cs`, `Sprout.cs`, `Icons.cs` | The taskbar, Start menu and background app icons |
-| `Switcher.cs`, `Wall.cs`, `Wins.cs`, `Extras.cs` | Alt+Tab, wallpaper and window handling |
-| `Frost.cs`, `Push.cs` | The glass look, and pushing against the top edge to open |
+| `Switcher.cs`, `Board.cs`, `Roots.cs`, `Wall.cs`, `Wins.cs`, `Extras.cs` | Alt+Tab, wallpaper and window handling |
+| `Frost.cs`, `Bead.cs`, `Push.cs` | The glass, the light that flows to what you choose, and pushing against the top edge to open |
 | `Live.cs` | The app's own checks |
 
 </details>
